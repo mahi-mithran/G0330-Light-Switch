@@ -1,0 +1,26 @@
+import { Game } from './game.js';
+import { levels } from './levels.js';
+import { createInput } from './input.js';
+import { createRenderer } from './renderer.js';
+const $ = (id) => document.getElementById(id), cv = $('cv'), body = document.body;
+const view = {
+  show(scene, g) {
+    body.dataset.scene = scene; if (g.L) body.dataset.level = g.li + 1;
+    if (scene === 'over') $('reason').textContent = g.reason;
+    if (scene === 'levelDone') $('sum').textContent = g.summary;
+    if (scene === 'win') $('wsum').textContent = `${g.summary} · Final score ${g.score}`;
+    const f = document.querySelector(`#${scene} button`); if (f) f.focus(); else if (scene === 'playing') cv.focus();
+  },
+  hud(g) {
+    $('lvl').textContent = `${g.li + 1} / ${levels.length}`; $('score').textContent = g.score; $('meter').value = g.meter * 100;
+    $('obj').textContent = g.hasKey ? 'Reach the exit' : 'Find the key'; $('time').textContent = Math.floor(g.time);
+  },
+};
+const game = new Game(view, createInput(document, { pause: () => game.pause(), reset: () => game.resetLevel() }));
+const on = (id, fn) => $(id).addEventListener('click', fn);
+on('start', () => game.start()); on('again', () => game.restart()); on('again2', () => game.restart()); on('cont', () => game.next());
+on('resume', () => game.pause()); on('pbtn', () => game.pause()); on('rbtn', () => game.restart()); on('lbtn', () => game.resetLevel()); on('retry', () => game.resetLevel());
+['m1', 'm2', 'm3'].forEach((i) => on(i, () => game.menu()));
+on('fx', () => { game.toggleReduced(); $('fx').setAttribute('aria-pressed', game.reduced); $('fx').textContent = `Reduced effects: ${game.reduced ? 'on' : 'off'}`; });
+$('fx').setAttribute('aria-pressed', game.reduced); $('fx').textContent = `Reduced effects: ${game.reduced ? 'on' : 'off'}`;
+game.run(createRenderer(cv));

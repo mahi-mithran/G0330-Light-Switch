@@ -1,0 +1,17 @@
+:root{--bg:#0a0f1a;--fg:#e6f0ff;--acc:#7fd0ff}
+body[data-level="2"]{--bg:#140e1c;--acc:#d9a8ff}body[data-level="3"]{--bg:#1a1010;--acc:#ffb870}body[data-level="4"]{--bg:#0e1a12;--acc:#9dffb0}
+body[data-level="5"]{--bg:#141414;--acc:#ffe27a}body[data-level="6"]{--bg:#0b1022;--acc:#ffd34a}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;transition:background .8s}
+#hud{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px;width:100%;max-width:1020px;font-size:13px;letter-spacing:.05em}
+#hud b{color:var(--acc)}progress{width:110px;accent-color:#ff6a5a}.btns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+main{position:relative;width:100%;max-width:1000px}canvas{width:100%;height:auto;display:block;border:1px solid var(--acc);border-radius:10px;background:#000}
+button{font:inherit;color:var(--fg);background:#101a2ccc;border:1px solid var(--acc);border-radius:8px;padding:7px 14px;cursor:pointer}
+button:hover{background:var(--acc);color:#000}:focus-visible{outline:3px solid #fff;outline-offset:2px}.big{background:var(--acc);color:#000;font-weight:700;padding:11px 28px}
+.panel{display:none;position:absolute;inset:0 0 auto 0;height:100%;max-height:100%;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(3,5,12,.86);border-radius:10px;text-align:center;padding:16px}
+body[data-scene=menu] #menu,body[data-scene=paused] #paused,body[data-scene=levelDone] #levelDone,body[data-scene=over] #over,body[data-scene=win] #win{display:flex}
+h1{font-size:clamp(26px,7vw,52px);margin:0;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);text-shadow:0 0 22px var(--acc)}h2{margin:0;color:var(--acc)}
+.sub{opacity:.7;margin:0}.card{max-width:520px;font-size:13px;line-height:1.6;border:1px solid #fff3;border-radius:8px;padding:10px}
+#touch{display:none;justify-content:space-between;align-items:center;padding:10px;width:100%}#stick{width:120px;height:120px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;touch-action:none}
+#knob{width:48px;height:48px;border-radius:50%;background:var(--acc);opacity:.7}.tb{display:flex;gap:10px}.tb button{width:84px;height:84px;border-radius:50%;font-weight:700;touch-action:none}
+@media(pointer:coarse){#touch{display:flex}}body:not([data-scene=playing]) #touch{opacity:.3}
+@media(prefers-reduced-motion:reduce){body{transition:none}}

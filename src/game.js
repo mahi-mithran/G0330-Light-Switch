@@ -1,0 +1,67 @@
+import { levels } from './levels.js';
+import { newPlayer, updatePlayer } from './player.js';
+import { newLights, isLit, nearSwitch, flip, updateLamps } from './lights.js';
+import { newGuards, newCams, updateGuards, updateCams, notifyLampsOut, rate } from './guards.js';
+export class Game {
+  /** view: {show(scene, game), hud(game)}; input: {read()}; rng for particles. */
+  constructor(view, input, rng = Math.random) {
+    Object.assign(this, { view, input, rng, scene: 'menu', raf: 0, last: 0, li: 0, score: 0, base: 0, clock: 0, reason: '', auto: 0, summary: '', ghost: false, reduced: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches });
+    this.fx = { p: [], txt: [], flash: 0 }; this.L = null; this.show('menu');
+  }
+  show(s) { this.scene = s; this.view.show(s, this); }
+  start() { this.score = 0; this.li = 0; this.loadLevel(); }
+  restart() { this.start(); }
+  resetLevel() { if (!this.L) return; this.score = this.base; this.loadLevel(); }
+  menu() { this.L = null; this.fx = { p: [], txt: [], flash: 0 }; this.show('menu'); }
+  toggleReduced() { this.reduced = !this.reduced; }
+  loadLevel() {
+    const L = this.L = levels[this.li]; this.base = this.score;
+    this.p = newPlayer(L); this.lights = newLights(L); this.guards = newGuards(L); this.cams = newCams(L);
+    this.meter = 0; this.detected = false; this.uses = 0; this.time = 0; this.hasKey = !L.key; this.by = '';
+    this.fx = { p: [], txt: [], flash: 0 }; this.refreshWalls(); this.show('playing'); this.view.hud(this);
+  }
+  refreshWalls() { const L = this.L; this.walls = L.door && !this.hasKey ? [...L.walls, L.door] : L.walls; }
+  over(reason) { this.reason = reason; this.burst(this.p.x, this.p.y, '#ff6a5a', 30); this.show('over'); }
+  text(t, x, y, c = '#fff') { this.fx.txt.push({ t, x, y, c, l: 1.5 }); }
+  burst(x, y, c, n = 14, sp = 120) { if (this.reduced) n = Math.ceil(n / 3); for (let i = 0; i < n; i++) { const a = this.rng() * 6.283, v = sp * (0.3 + this.rng()); this.fx.p.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0.5 + this.rng() * 0.5, c }); } }
+  pause() { if (this.scene === 'playing') this.show('paused'); else if (this.scene === 'paused') this.show('playing'); }
+  step(dt, a) {
+    dt = Math.min(dt, 0.05); this.clock += dt; const fx = this.fx;
+    fx.p = fx.p.filter((p) => { p.x += p.vx * dt; p.y += p.vy * dt; return (p.l -= dt) > 0; });
+    fx.txt = fx.txt.filter((t) => { t.y -= 20 * dt; return (t.l -= dt) > 0; }); fx.flash = Math.max(0, fx.flash - dt * 2);
+    if (this.scene === 'levelDone') { this.auto -= dt; if (this.auto <= 0) this.next(); return; }
+    if (this.scene === 'win' && this.rng() < 0.4) this.burst(100 + this.rng() * 600, 80 + this.rng() * 300, ['#ffd34a', '#7fd0ff', '#9dffb0', '#ff9a7a'][(this.rng() * 4) | 0], 14, 160);
+    if (this.scene !== 'playing') return;
+    const L = this.L, p = this.p; this.time += dt;
+    updatePlayer(p, a, dt, this.walls, L.w, L.h);
+    if (a.act) {
+      const sw = nearSwitch(this.lights.switches, p), off = sw && flip(this.lights, sw);
+      if (off) { this.uses++; fx.flash = this.reduced ? 0.1 : 0.35; this.text('LIGHTS OUT', sw.x, sw.y - 18, '#9cf'); notifyLampsOut(this.guards, off); }
+      else this.text(sw ? 'Already dark' : 'No switch nearby', p.x, p.y - 18, '#999');
+    }
+    for (const l of updateLamps(this.lights, dt)) { this.text('LIGHTS ON', l.x, l.y, '#ffd34a'); this.burst(l.x, l.y, '#ffe9a0', 8, 60); }
+    updateCams(this.cams, this.time);
+    for (const e of updateGuards(this.guards, { p, walls: this.walls }, dt)) if (e === 'heard') this.text('?', p.x, p.y - 24, '#f96');
+    const lit = isLit(this.lights.lamps, p.x, p.y); let r = 0, by = '';
+    for (const o of this.guards) { const q = rate(o, p, lit, this.walls); if (q > r) { r = q; by = 'a guard'; } }
+    for (const o of this.cams) { const q = rate(o, p, lit, this.walls); if (q > r) { r = q; by = 'a camera'; } }
+    if (this.ghost) r = 0;
+    if (r > 0) { if (this.meter === 0 && !this.reduced) fx.flash = 0.15; this.meter = Math.min(1, this.meter + r * 1.2 * dt); this.detected = true; this.by = by; } else this.meter = Math.max(0, this.meter - 0.5 * dt);
+    if (this.meter >= 1) return this.over(`Spotted by ${this.by} while standing in the light`);
+    if (!this.hasKey && Math.hypot(L.key[0] - p.x, L.key[1] - p.y) < 18) { this.hasKey = true; this.score += 100; this.refreshWalls(); this.burst(L.key[0], L.key[1], '#ffd34a', 20); this.text(L.door ? 'KEY! DOOR UNLOCKED' : 'KEY!', L.key[0], L.key[1] - 20, '#ffd34a'); }
+    if (Math.hypot(L.exit[0] - p.x, L.exit[1] - p.y) < 22) { if (this.hasKey) return this.levelComplete(); if (this.clock % 1 < dt) this.text('Need the key', L.exit[0], L.exit[1] - 24, '#f99'); }
+    this.view.hud(this);
+  }
+  levelComplete() {
+    const tb = Math.max(0, Math.round((this.L.par - this.time) * 5)), st = this.detected ? 0 : 300, sw = Math.max(0, 8 - this.uses) * 40;
+    this.score += 500 + tb + st + sw; this.summary = `Clear +500 · Speed +${tb} · Stealth +${st} · Few switches +${sw}`;
+    this.burst(this.L.exit[0], this.L.exit[1], '#9dffb0', 30); this.auto = 4; this.show(this.li === levels.length - 1 ? 'win' : 'levelDone');
+  }
+  next() { if (this.scene !== 'levelDone') return; this.li++; this.loadLevel(); }
+  /** Single rAF loop for the page lifetime. */
+  run(draw) {
+    if (this.raf) return;
+    const tick = (t) => { const dt = Math.min(0.05, (t - (this.last || t)) / 1000); this.last = t; this.step(dt, this.input.read()); draw(this); this.raf = requestAnimationFrame(tick); };
+    this.raf = requestAnimationFrame(tick);
+  }
+}

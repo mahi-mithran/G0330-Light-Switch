@@ -1,0 +1,20 @@
+export const REACH = 42;
+export const newLights = (L) => ({
+  lamps: L.lamps.map(([x, y, r]) => ({ x, y, r, on: true, t: 0 })),
+  switches: L.switches.map(([x, y, ids, dur]) => ({ x, y, ids, dur })),
+});
+export const isLit = (lamps, x, y) => lamps.some((l) => l.on && Math.hypot(l.x - x, l.y - y) < l.r);
+export const nearSwitch = (sws, p) => sws.find((s) => Math.hypot(s.x - p.x, s.y - p.y) < REACH) || null;
+/** Switch off a switch's lamps (only if all are on). Returns the lamps turned off, or null. */
+export function flip(lights, sw) {
+  const ls = sw.ids.map((i) => lights.lamps[i]);
+  if (ls.some((l) => !l.on)) return null;
+  ls.forEach((l) => { l.on = false; l.t = sw.dur; }); return ls;
+}
+/** Counts timers down; returns lamps that just came back on. */
+export function updateLamps(lights, dt) {
+  const back = [];
+  for (const l of lights.lamps) if (!l.on) { l.t -= dt; if (l.t <= 0) { l.on = true; l.t = 0; back.push(l); } }
+  return back;
+}
+export const ring = (lights, sw) => Math.max(...sw.ids.map((i) => { const l = lights.lamps[i]; return l.on ? 0 : l.t / sw.dur; }));
