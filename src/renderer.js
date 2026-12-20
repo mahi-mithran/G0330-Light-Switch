@@ -11,8 +11,28 @@ export function createRenderer(cv) {
     if (cv.width !== W || cv.height !== H) { cv.width = m.width = W; cv.height = m.height = H; }
     g.fillStyle = T.floor; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,.04)';
     for (let x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y < H; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-    g.fillStyle = s.hasKey ? '#5dff9a' : '#ff6a6a'; g.globalAlpha = 0.5 + 0.2 * Math.sin(t * 3); g.fillRect(L.exit[0] - 20, L.exit[1] - 20, 40, 40); g.globalAlpha = 1;
-    if (!s.hasKey) { g.fillStyle = '#ffd34a'; g.beginPath(); g.moveTo(L.key[0], L.key[1] - 10); g.lineTo(L.key[0] + 8, L.key[1]); g.lineTo(L.key[0], L.key[1] + 10); g.lineTo(L.key[0] - 8, L.key[1]); g.fill(); }
+    const ex = L.exit[0], ey = L.exit[1], pulseEx = s.reduced ? 0.55 : 0.45 + 0.25 * Math.sin(t * 3);
+    g.save();
+    g.fillStyle = s.hasKey ? '#5dff9a' : '#ff6a6a'; g.globalAlpha = pulseEx * 0.6; g.fillRect(ex - 20, ey - 20, 40, 40);
+    g.globalAlpha = 0.9; g.strokeStyle = s.hasKey ? '#9dffb0' : '#ff8a80'; g.lineWidth = 2; g.strokeRect(ex - 20, ey - 20, 40, 40);
+    if (s.hasKey) {
+      g.fillStyle = '#082012'; g.font = 'bold 10px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('EXIT', ex, ey + 4);
+      if (!s.reduced) { g.strokeStyle = '#9dffb0'; g.globalAlpha = 0.45 * (1 - (t % 1)); g.strokeRect(ex - 20 - (t % 1) * 10, ey - 20 - (t % 1) * 10, 40 + (t % 1) * 20, 40 + (t % 1) * 20); }
+    } else {
+      g.strokeStyle = '#ffd5d0'; g.lineWidth = 2; g.beginPath(); g.arc(ex, ey - 3, 5, Math.PI, 0); g.stroke();
+      g.fillStyle = '#ffd5d0'; g.fillRect(ex - 6, ey - 2, 12, 9);
+    }
+    g.restore();
+    if (!s.hasKey) {
+      const kx = L.key[0], ky = L.key[1] + (s.reduced ? 0 : Math.sin(t * 3.5) * 3);
+      g.save();
+      const kg = g.createRadialGradient(kx, ky, 2, kx, ky, 20); kg.addColorStop(0, 'rgba(255,211,74,.45)'); kg.addColorStop(1, 'rgba(255,211,74,0)');
+      g.fillStyle = kg; g.beginPath(); g.arc(kx, ky, 20, 0, 7); g.fill();
+      g.fillStyle = '#ffd34a'; g.strokeStyle = '#6b4d00'; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(kx, ky - 10); g.lineTo(kx + 8, ky); g.lineTo(kx, ky + 10); g.lineTo(kx - 8, ky); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = '#fff6c2'; g.beginPath(); g.arc(kx, ky, 2.5, 0, 7); g.fill();
+      g.restore();
+    }
     g.fillStyle = T.wall; for (const [x, y, w, h] of s.walls) g.fillRect(x, y, w, h);
     if (L.door && !s.hasKey) { g.fillStyle = '#c4553a'; g.fillRect(...L.door); }
     mg.globalCompositeOperation = 'source-over'; mg.clearRect(0, 0, W, H); mg.fillStyle = 'rgba(2,3,8,.88)'; mg.fillRect(0, 0, W, H); mg.globalCompositeOperation = 'destination-out';
@@ -84,6 +104,10 @@ export function createRenderer(cv) {
     }
     const p = s.p, pr = p.sneak ? PR - 2 : PR;
     g.save(); g.translate(p.x, p.y);
+    if (s.hasKey && L.key) {
+      g.strokeStyle = 'rgba(255,211,74,.75)'; g.lineWidth = 1.5;
+      g.beginPath(); g.arc(0, 0, pr + 5, 0, 7); g.stroke();
+    }
     g.globalAlpha = 0.6 + (s.lights.lamps.some((l) => l.on && Math.hypot(l.x - p.x, l.y - p.y) < l.r) ? 0.4 : 0);
     g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(1, 2, pr + 1, 0, 7); g.fill();
     g.rotate(p.face || 0);
