@@ -51,8 +51,8 @@ export class Game {
     updateCams(this.cams, this.time);
     for (const e of updateGuards(this.guards, { p, walls: this.walls }, dt)) if (e === 'heard') { this.audio.play('alert'); this.ripple(p.x, p.y, 130, '#f96', 0.65); this.text('?', p.x, p.y - 24, '#f96'); }
     const lit = isLit(this.lights.lamps, p.x, p.y); let r = 0, by = '', ap = null;
-    for (const o of this.guards) { const q = rate(o, p, lit, this.walls); if (q > r) { r = q; by = 'a guard'; ap = [o.x, o.y]; } }
-    for (const o of this.cams) { const q = rate(o, p, lit, this.walls); if (q > r) { r = q; by = 'a camera'; ap = [o.x, o.y]; } }
+    for (const o of this.guards) { const q = rate(o, p, lit, this.walls); o.seen = !this.ghost && q > 0; if (q > r) { r = q; by = 'a guard'; ap = [o.x, o.y]; } }
+    for (const o of this.cams) { const q = rate(o, p, lit, this.walls); o.seen = !this.ghost && q > 0; if (q > r) { r = q; by = 'a camera'; ap = [o.x, o.y]; } }
     if (this.ghost) r = 0;
     if (r > 0) { if (this.meter === 0 && !this.reduced) fx.flash = 0.15; this.meter = Math.min(1, this.meter + r * 1.2 * dt); this.detected = true; this.by = by; this.alertPos = ap; }
     else { this.meter = Math.max(0, this.meter - 0.5 * dt); if (this.meter <= 0) this.alertPos = null; }

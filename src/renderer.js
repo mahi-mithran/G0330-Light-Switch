@@ -96,7 +96,22 @@ export function createRenderer(cv) {
       }
     }
     const alert = s.meter > 0.01;
+    const drawIcon = (x, y, ch, col) => {
+      g.save(); g.font = 'bold 12px system-ui,sans-serif'; g.textAlign = 'center';
+      g.fillStyle = 'rgba(10,12,20,.85)'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill();
+      g.strokeStyle = col; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = col; g.fillText(ch, x, y + 4); g.restore();
+    };
     for (const o of s.guards) {
+      if (o.state === 'invest' && o.tgt) {
+        const [tx, ty] = o.tgt, prg = s.reduced ? 7 : 6 + Math.sin(t * 7) * 2;
+        g.save(); g.setLineDash([3, 5]); g.strokeStyle = 'rgba(255,154,58,.38)'; g.lineWidth = 1.25;
+        g.beginPath(); g.moveTo(o.x, o.y); g.lineTo(tx, ty); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = 'rgba(255,154,58,.75)'; g.lineWidth = 1.5;
+        g.beginPath(); g.arc(tx, ty, prg, 0, 7); g.stroke();
+        g.beginPath(); g.moveTo(tx - 4, ty); g.lineTo(tx + 4, ty); g.moveTo(tx, ty - 4); g.lineTo(tx, ty + 4); g.stroke();
+        g.restore();
+      }
       cone(o, s.walls, alert ? 'rgba(255,90,70,.22)' : 'rgba(255,230,120,.17)');
       g.save(); g.translate(o.x, o.y); g.rotate(o.ang);
       g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(1, 2, 10.5, 0, 7); g.fill();
@@ -104,6 +119,8 @@ export function createRenderer(cv) {
       g.beginPath(); g.arc(0, 0, 10, 0, 7); g.fill(); g.stroke();
       g.fillStyle = '#ffe59a'; g.beginPath(); g.moveTo(12, 0); g.lineTo(4, -5); g.lineTo(4, 5); g.closePath(); g.fill();
       g.restore();
+      if (o.seen && alert) drawIcon(o.x, o.y - 21, '!', '#ff5a4a');
+      else if (o.state === 'invest') drawIcon(o.x, o.y - 21, '?', '#ffb84a');
     }
     for (const o of s.cams) {
       cone(o, s.walls, 'rgba(120,200,255,.16)');
@@ -112,6 +129,7 @@ export function createRenderer(cv) {
       g.fillStyle = '#7fd0ff'; g.fillRect(3, -3, 7, 6);
       g.fillStyle = alert ? '#ff5a4a' : '#66e0ff'; g.beginPath(); g.arc(8, 0, 2, 0, 7); g.fill();
       g.restore();
+      if (o.seen && alert) drawIcon(o.x, o.y - 18, '!', '#ff5a4a');
     }
     const p = s.p, pr = p.sneak ? PR - 2 : PR;
     for (const r of s.fx.rings || []) {

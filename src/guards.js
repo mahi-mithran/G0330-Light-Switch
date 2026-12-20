@@ -2,8 +2,8 @@ export const norm = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const inWall = (x, y, ws) => ws.some(([a, b, w, h]) => x >= a && x <= a + w && y >= b && y <= b + h);
 export const blocked = (ws, ax, ay, bx, by) => { const d = Math.hypot(bx - ax, by - ay); for (let t = 8; t < d; t += 8) if (inWall(ax + (bx - ax) * t / d, ay + (by - ay) * t / d, ws)) return true; return false; };
 export const rayLen = (ws, x, y, a, max) => { for (let t = 8; t < max; t += 8) if (inWall(x + Math.cos(a) * t, y + Math.sin(a) * t, ws)) return t; return max; };
-export const newGuards = (L) => L.guards.map((g) => ({ ...g, x: g.path[0][0], y: g.path[0][1], i: 1 % g.path.length, ang: 0, state: 'patrol', tgt: null, wait: 0 }));
-export const newCams = (L) => L.cams.map((c) => ({ ...c, ang: c.base }));
+export const newGuards = (L) => L.guards.map((g) => ({ ...g, x: g.path[0][0], y: g.path[0][1], i: 1 % g.path.length, ang: 0, state: 'patrol', tgt: null, wait: 0, seen: false }));
+export const newCams = (L) => L.cams.map((c) => ({ ...c, ang: c.base, seen: false }));
 export function sees(o, p, walls, sneak) {
   const d = Math.hypot(p.x - o.x, p.y - o.y);
   if (d > o.range * (sneak ? 0.65 : 1)) return false;
