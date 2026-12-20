@@ -44,8 +44,23 @@ export function createRenderer(cv) {
       g.fillStyle = '#fff6c2'; g.beginPath(); g.arc(kx, ky, 2.5, 0, 7); g.fill();
       g.restore();
     }
-    g.fillStyle = T.wall; for (const [x, y, w, h] of s.walls) g.fillRect(x, y, w, h);
-    if (L.door && !s.hasKey) { g.fillStyle = '#c4553a'; g.fillRect(...L.door); }
+    g.fillStyle = 'rgba(0,0,0,.36)'; for (const [x, y, w, h] of s.walls) g.fillRect(x + 4, y + 6, w, h);
+    g.fillStyle = T.wall; for (const [x, y, w, h] of s.walls) {
+      g.fillRect(x, y, w, h);
+      g.fillStyle = 'rgba(255,255,255,.15)'; g.fillRect(x, y, w, 3); g.fillRect(x, y, 3, h);
+      g.fillStyle = 'rgba(0,0,0,.32)'; g.fillRect(x, y + h - 3, w, 3); g.fillRect(x + w - 3, y, 3, h);
+      g.fillStyle = T.wall;
+    }
+    if (L.door && !s.hasKey) {
+      const [dx, dy, dw, dh] = L.door;
+      g.save(); g.beginPath(); g.rect(dx, dy, dw, dh); g.clip();
+      g.fillStyle = '#c4553a'; g.fillRect(dx, dy, dw, dh);
+      g.strokeStyle = 'rgba(255,214,90,.65)'; g.lineWidth = 5;
+      for (let k = -dh; k < dw + dh; k += 14) { g.beginPath(); g.moveTo(dx + k, dy); g.lineTo(dx + k - dh, dy + dh); g.stroke(); }
+      g.restore();
+      g.strokeStyle = '#ffd65a'; g.lineWidth = 1.5; g.strokeRect(dx + 0.5, dy + 0.5, dw - 1, dh - 1);
+      g.fillStyle = '#ffd65a'; g.fillRect(dx + dw / 2 - 4, dy + dh / 2 - 6, 8, 12);
+    }
     mg.globalCompositeOperation = 'source-over'; mg.clearRect(0, 0, W, H); mg.fillStyle = 'rgba(2,3,8,.88)'; mg.fillRect(0, 0, W, H); mg.globalCompositeOperation = 'destination-out';
     for (const l of s.lights.lamps) { if (!l.on) continue; const fl = !s.reduced && Math.sin(t * 40 + l.x) > 0.95 ? 0.85 : 1;
       const q = mg.createRadialGradient(l.x, l.y, 10, l.x, l.y, l.r); q.addColorStop(0, `rgba(0,0,0,${fl})`); q.addColorStop(0.75, `rgba(0,0,0,${0.8 * fl})`); q.addColorStop(1, 'rgba(0,0,0,0)'); mg.fillStyle = q; mg.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2); }
