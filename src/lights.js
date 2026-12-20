@@ -4,7 +4,11 @@ export const newLights = (L) => ({
   switches: L.switches.map(([x, y, ids, dur]) => ({ x, y, ids, dur })),
 });
 export const isLit = (lamps, x, y) => lamps.some((l) => l.on && Math.hypot(l.x - x, l.y - y) < l.r);
-export const nearSwitch = (sws, p) => sws.find((s) => Math.hypot(s.x - p.x, s.y - p.y) < REACH) || null;
+export const nearSwitch = (sws, p) => {
+  let best = null, bd = REACH;
+  for (const s of sws) { const d = Math.hypot(s.x - p.x, s.y - p.y); if (d < bd) { bd = d; best = s; } }
+  return best;
+};
 /** Switch off a switch's lamps (only if all are on). Returns the lamps turned off, or null. */
 export function flip(lights, sw) {
   const ls = sw.ids.map((i) => lights.lamps[i]);

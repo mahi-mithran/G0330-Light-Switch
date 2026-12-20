@@ -22,7 +22,7 @@ export class Game {
   loadLevel() {
     const L = this.L = levels[this.li]; this.base = this.score;
     this.p = newPlayer(L); this.lights = newLights(L); this.guards = newGuards(L); this.cams = newCams(L);
-    this.meter = 0; this.detected = false; this.uses = 0; this.time = 0; this.stepT = 0; this.autoPaused = false; this.hasKey = !L.key; this.by = ''; this.alertPos = null;
+    this.meter = 0; this.detected = false; this.uses = 0; this.time = 0; this.stepT = 0; this.actBuf = 0; this.autoPaused = false; this.hasKey = !L.key; this.by = ''; this.alertPos = null;
     this.fx = { p: [], txt: [], rings: [], flash: 0, shake: 0 }; this.refreshWalls(); this.show('playing'); this.view.hud(this);
   }
   refreshWalls() { const L = this.L; this.walls = L.door && !this.hasKey ? [...L.walls, L.door] : L.walls; }
@@ -50,10 +50,11 @@ export class Game {
     const L = this.L, p = this.p; this.time += dt;
     updatePlayer(p, a, dt, this.walls, L.w, L.h);
     if (p.moving && !p.sneak) { this.stepT -= dt; if (this.stepT <= 0) { const hasHear = this.guards.some((o) => o.hear); this.stepT = 0.34; if (hasHear) this.ripple(p.x, p.y, 125, 'rgba(255,190,110,.55)', 0.55); else this.ripple(p.x, p.y, 26, 'rgba(180,210,255,.35)', 0.38); } } else this.stepT = 0.08;
-    if (a.act) {
+    if (a.act) this.actBuf = 0.16;
+    if (this.actBuf > 0) {
       const sw = nearSwitch(this.lights.switches, p), off = sw && flip(this.lights, sw);
-      if (off) { this.uses++; this.audio.play('switchOff'); fx.flash = this.reduced ? 0.1 : 0.35; this.text('LIGHTS OUT', sw.x, sw.y - 18, '#9cf'); notifyLampsOut(this.guards, off); }
-      else { this.audio.play('nope'); this.text(sw ? 'Already dark' : 'No switch nearby', p.x, p.y - 18, '#999'); }
+      if (off) { this.actBuf = 0; this.uses++; this.audio.play('switchOff'); fx.flash = this.reduced ? 0.1 : 0.35; this.text('LIGHTS OUT', sw.x, sw.y - 18, '#9cf'); notifyLampsOut(this.guards, off); }
+      else { this.actBuf -= dt; if (this.actBuf <= 0) { this.actBuf = 0; this.audio.play('nope'); this.text(sw ? 'Already dark' : 'No switch nearby', p.x, p.y - 18, '#999'); } }
     }
     for (const l of updateLamps(this.lights, dt)) { this.audio.play('lampOn'); this.text('LIGHTS ON', l.x, l.y, '#ffd34a'); this.burst(l.x, l.y, '#ffe9a0', 8, 60); }
     updateCams(this.cams, this.time);
