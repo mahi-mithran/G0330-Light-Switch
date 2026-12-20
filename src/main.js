@@ -21,6 +21,8 @@ const on = (id, fn) => $(id).addEventListener('click', fn);
 on('start', () => game.start()); on('again', () => game.restart()); on('again2', () => game.restart()); on('cont', () => game.next());
 on('resume', () => game.pause()); on('pbtn', () => game.pause()); on('rbtn', () => game.restart()); on('lbtn', () => game.resetLevel()); on('retry', () => game.resetLevel());
 ['m1', 'm2', 'm3'].forEach((i) => on(i, () => game.menu()));
+const syncMute = () => { $('mute').setAttribute('aria-pressed', game.audio.muted); $('mute').textContent = `Sound: ${game.audio.muted ? 'off' : 'on'}`; };
+on('mute', () => { game.toggleMute(); syncMute(); }); syncMute();
 on('fx', () => { game.toggleReduced(); $('fx').setAttribute('aria-pressed', game.reduced); $('fx').textContent = `Reduced effects: ${game.reduced ? 'on' : 'off'}`; });
 $('fx').setAttribute('aria-pressed', game.reduced); $('fx').textContent = `Reduced effects: ${game.reduced ? 'on' : 'off'}`;
 game.run(createRenderer(cv));

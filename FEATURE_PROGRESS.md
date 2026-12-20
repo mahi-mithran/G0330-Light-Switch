@@ -14,7 +14,7 @@
 | 02 | Switch proximity highlight, `[E]` prompt & lamp wire links | Done | `src/renderer.js`, `src/lights.js` | Pass |
 | 03 | Lamp pre-relight flicker warning ring | Done | `src/renderer.js`, `src/lights.js` | Pass |
 | 04 | Animated key halo & locked/unlocked exit landmarks | Done | `src/renderer.js` | Pass |
-| 05 | Procedural Web Audio SFX & persisted mute toggle | Pending | `src/audio.js`, `src/game.js`, `src/main.js`, `index.html` | Pending |
+| 05 | Procedural Web Audio SFX & persisted mute toggle | Done | `src/audio.js`, `src/game.js`, `src/main.js`, `index.html` | Pass |
 | 06 | Sneak outline & audible footstep noise ripples | Pending | `src/renderer.js`, `src/game.js`, `src/guards.js` | Pending |
 | 07 | Detection urgency vignette & directional alert arc | Pending | `src/renderer.js`, `styles/main.css`, `src/main.js` | Pending |
 | 08 | Persistent high scores & best level times (`localStorage`) | Pending | `src/storage.js`, `src/game.js`, `src/main.js`, `index.html` | Pending |
