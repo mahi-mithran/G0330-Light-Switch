@@ -19,7 +19,7 @@ export class Game {
   loadLevel() {
     const L = this.L = levels[this.li]; this.base = this.score;
     this.p = newPlayer(L); this.lights = newLights(L); this.guards = newGuards(L); this.cams = newCams(L);
-    this.meter = 0; this.detected = false; this.uses = 0; this.time = 0; this.stepT = 0; this.hasKey = !L.key; this.by = '';
+    this.meter = 0; this.detected = false; this.uses = 0; this.time = 0; this.stepT = 0; this.hasKey = !L.key; this.by = ''; this.alertPos = null;
     this.fx = { p: [], txt: [], rings: [], flash: 0 }; this.refreshWalls(); this.show('playing'); this.view.hud(this);
   }
   refreshWalls() { const L = this.L; this.walls = L.door && !this.hasKey ? [...L.walls, L.door] : L.walls; }
@@ -47,11 +47,12 @@ export class Game {
     for (const l of updateLamps(this.lights, dt)) { this.audio.play('lampOn'); this.text('LIGHTS ON', l.x, l.y, '#ffd34a'); this.burst(l.x, l.y, '#ffe9a0', 8, 60); }
     updateCams(this.cams, this.time);
     for (const e of updateGuards(this.guards, { p, walls: this.walls }, dt)) if (e === 'heard') { this.audio.play('alert'); this.ripple(p.x, p.y, 130, '#f96', 0.65); this.text('?', p.x, p.y - 24, '#f96'); }
-    const lit = isLit(this.lights.lamps, p.x, p.y); let r = 0, by = '';
-    for (const o of this.guards) { const q = rate(o, p, lit, this.walls); if (q > r) { r = q; by = 'a guard'; } }
-    for (const o of this.cams) { const q = rate(o, p, lit, this.walls); if (q > r) { r = q; by = 'a camera'; } }
+    const lit = isLit(this.lights.lamps, p.x, p.y); let r = 0, by = '', ap = null;
+    for (const o of this.guards) { const q = rate(o, p, lit, this.walls); if (q > r) { r = q; by = 'a guard'; ap = [o.x, o.y]; } }
+    for (const o of this.cams) { const q = rate(o, p, lit, this.walls); if (q > r) { r = q; by = 'a camera'; ap = [o.x, o.y]; } }
     if (this.ghost) r = 0;
-    if (r > 0) { if (this.meter === 0 && !this.reduced) fx.flash = 0.15; this.meter = Math.min(1, this.meter + r * 1.2 * dt); this.detected = true; this.by = by; } else this.meter = Math.max(0, this.meter - 0.5 * dt);
+    if (r > 0) { if (this.meter === 0 && !this.reduced) fx.flash = 0.15; this.meter = Math.min(1, this.meter + r * 1.2 * dt); this.detected = true; this.by = by; this.alertPos = ap; }
+    else { this.meter = Math.max(0, this.meter - 0.5 * dt); if (this.meter <= 0) this.alertPos = null; }
     if (this.meter >= 1) return this.over(`Spotted by ${this.by} while standing in the light`);
     if (!this.hasKey && Math.hypot(L.key[0] - p.x, L.key[1] - p.y) < 18) { this.hasKey = true; this.score += 100; this.refreshWalls(); this.audio.play(L.door ? 'door' : 'key'); this.burst(L.key[0], L.key[1], '#ffd34a', 20); this.text(L.door ? 'KEY! DOOR UNLOCKED' : 'KEY!', L.key[0], L.key[1] - 20, '#ffd34a'); }
     if (Math.hypot(L.exit[0] - p.x, L.exit[1] - p.y) < 22) { if (this.hasKey) return this.levelComplete(); if (this.clock % 1 < dt) this.text('Need the key', L.exit[0], L.exit[1] - 24, '#f99'); }

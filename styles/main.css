@@ -4,7 +4,8 @@ body[data-level="5"]{--bg:#141414;--acc:#ffe27a}body[data-level="6"]{--bg:#0b102
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;transition:background .8s}
 #hud{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px;width:100%;max-width:1020px;font-size:13px;letter-spacing:.05em}
 #hud b{color:var(--acc)}progress{width:110px;accent-color:#ff6a5a}.btns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
-main{position:relative;width:100%;max-width:1000px}canvas{width:100%;height:auto;display:block;border:1px solid var(--acc);border-radius:10px;background:#000}
+main{position:relative;width:100%;max-width:1000px}canvas{width:100%;height:auto;display:block;border:1px solid var(--acc);border-radius:10px;background:#000;transition:box-shadow .18s,border-color .18s}
+body[data-alert="1"] canvas{border-color:#ff6a5a;box-shadow:0 0 24px rgba(255,90,70,.45)}
 button{font:inherit;color:var(--fg);background:#101a2ccc;border:1px solid var(--acc);border-radius:8px;padding:7px 14px;cursor:pointer}
 button:hover{background:var(--acc);color:#000}:focus-visible{outline:3px solid #fff;outline-offset:2px}.big{background:var(--acc);color:#000;font-weight:700;padding:11px 28px}
 .panel{display:none;position:absolute;inset:0 0 auto 0;height:100%;max-height:100%;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(3,5,12,.86);border-radius:10px;text-align:center;padding:16px}

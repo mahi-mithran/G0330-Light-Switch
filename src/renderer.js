@@ -124,8 +124,22 @@ export function createRenderer(cv) {
     g.beginPath(); g.arc(0, 0, pr, 0, 7); g.fill(); g.stroke();
     g.fillStyle = T.accent; g.beginPath(); g.moveTo(pr + 4, 0); g.lineTo(pr - 3, -4); g.lineTo(pr - 3, 4); g.closePath(); g.fill();
     g.restore(); g.globalAlpha = 1;
+    if (s.meter > 0.01 && s.alertPos) {
+      const ang = Math.atan2(s.alertPos[1] - p.y, s.alertPos[0] - p.x), k = Math.min(1, s.meter);
+      const col = k > 0.6 ? '#ff4a3d' : '#ffaa44';
+      g.save(); g.translate(p.x, p.y); g.strokeStyle = col; g.lineWidth = 2 + k * 2.5; g.globalAlpha = 0.55 + k * 0.4;
+      g.beginPath(); g.arc(0, 0, pr + 9 + k * 3, ang - 0.55, ang + 0.55); g.stroke();
+      g.fillStyle = col; g.rotate(ang); g.beginPath(); g.moveTo(pr + 15 + k * 3, 0); g.lineTo(pr + 9 + k * 3, -3.5); g.lineTo(pr + 9 + k * 3, 3.5); g.closePath(); g.fill();
+      g.restore();
+    }
     for (const q of s.fx.p) { g.globalAlpha = Math.min(1, q.l * 2); g.fillStyle = q.c; g.fillRect(q.x - 2, q.y - 2, 4, 4); } g.globalAlpha = 1;
     g.font = 'bold 14px system-ui,sans-serif'; g.textAlign = 'center'; for (const q of s.fx.txt) { g.globalAlpha = Math.min(1, q.l); g.fillStyle = q.c; g.fillText(q.t, q.x, q.y); } g.globalAlpha = 1;
+    if (s.meter > 0.01 && !s.reduced) {
+      const k = Math.min(1, s.meter), pulse = 0.8 + 0.2 * Math.sin(t * (6 + k * 14));
+      const v = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.hypot(W, H) * 0.55);
+      v.addColorStop(0, 'rgba(255,40,30,0)'); v.addColorStop(1, `rgba(255,40,30,${(0.18 + k * 0.38) * pulse})`);
+      g.fillStyle = v; g.fillRect(0, 0, W, H);
+    }
     if (s.fx.flash > 0) { g.fillStyle = `rgba(0,0,0,${s.fx.flash})`; g.fillRect(0, 0, W, H); }
   };
 }

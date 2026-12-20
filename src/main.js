@@ -6,6 +6,7 @@ const $ = (id) => document.getElementById(id), cv = $('cv'), body = document.bod
 const view = {
   show(scene, g) {
     body.dataset.scene = scene; if (g.L) body.dataset.level = g.li + 1;
+    if (scene !== 'playing') body.dataset.alert = '0';
     if (scene === 'over') $('reason').textContent = g.reason;
     if (scene === 'levelDone') $('sum').textContent = g.summary;
     if (scene === 'win') $('wsum').textContent = `${g.summary} · Final score ${g.score}`;
@@ -14,6 +15,7 @@ const view = {
   hud(g) {
     $('lvl').textContent = `${g.li + 1} / ${levels.length}`; $('score').textContent = g.score; $('meter').value = g.meter * 100;
     $('obj').textContent = g.hasKey ? 'Reach the exit' : 'Find the key'; $('time').textContent = Math.floor(g.time);
+    body.dataset.alert = g.meter > 0.01 ? '1' : '0';
   },
 };
 const game = new Game(view, createInput(document, { pause: () => game.pause(), reset: () => game.resetLevel() }));
