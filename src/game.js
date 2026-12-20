@@ -4,15 +4,21 @@ import { newLights, isLit, nearSwitch, flip, updateLamps } from './lights.js';
 import { newGuards, newCams, updateGuards, updateCams, notifyLampsOut, rate } from './guards.js';
 import { createAudio } from './audio.js';
 import { loadBest, recordLevel, recordRun } from './storage.js';
+export function computeRank({ detected, time, par, uses }) {
+  if (!detected && time <= par * 0.75 && uses <= 4) return 'S';
+  if (!detected || (time <= par && uses <= 6)) return 'A';
+  if (time <= par * 1.35) return 'B';
+  return 'C';
+}
 export class Game {
   /** view: {show(scene, game), hud(game)}; input: {read()}; rng for particles. */
   constructor(view, input, rng = Math.random) {
-    Object.assign(this, { view, input, rng, audio: createAudio(), records: loadBest(), lastRecord: { newHigh: false, newTime: false }, scene: 'menu', raf: 0, last: 0, li: 0, score: 0, base: 0, clock: 0, reason: '', auto: 0, summary: '', ghost: false, reduced: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches });
+    Object.assign(this, { view, input, rng, audio: createAudio(), records: loadBest(), lastRecord: { newHigh: false, newTime: false }, lastRank: 'B', runRank: 'B', runStats: { time: 0, uses: 0, stealth: 0, cleared: 0 }, scene: 'menu', raf: 0, last: 0, li: 0, score: 0, base: 0, clock: 0, reason: '', auto: 0, summary: '', ghost: false, reduced: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches });
     this.fx = { p: [], txt: [], rings: [], flash: 0, shake: 0 }; this.L = null; this.show('menu');
   }
   show(s) { this.scene = s; this.view.show(s, this); }
   start() { this.startLevel(0); }
-  startLevel(i) { if (i < 0 || i >= levels.length) return; this.score = 0; this.li = i; this.loadLevel(); }
+  startLevel(i) { if (i < 0 || i >= levels.length) return; this.score = 0; this.li = i; this.runStats = { time: 0, uses: 0, stealth: 0, cleared: 0 }; this.loadLevel(); }
   restart() { this.start(); }
   resetLevel() { if (!this.L) return; this.score = this.base; this.loadLevel(); }
   menu() { this.L = null; this.fx = { p: [], txt: [], rings: [], flash: 0, shake: 0 }; this.show('menu'); }
@@ -73,10 +79,16 @@ export class Game {
   levelComplete() {
     const tb = Math.max(0, Math.round((this.L.par - this.time) * 5)), st = this.detected ? 0 : 300, sw = Math.max(0, 8 - this.uses) * 40;
     this.score += 500 + tb + st + sw;
+    this.lastRank = computeRank({ detected: this.detected, time: this.time, par: this.L.par, uses: this.uses });
+    this.runStats.time += this.time; this.runStats.uses += this.uses; this.runStats.cleared += 1; if (!this.detected) this.runStats.stealth += 1;
     const tr = recordLevel(this.li, this.time), last = this.li === levels.length - 1;
+    if (last) {
+      const totalPar = levels.reduce((acc, l) => acc + l.par, 0);
+      this.runRank = computeRank({ detected: this.runStats.stealth < this.runStats.cleared, time: this.runStats.time, par: totalPar, uses: Math.round(this.runStats.uses / Math.max(1, this.runStats.cleared)) });
+    }
     const sr = last ? recordRun(this.score) : { isNew: false, data: tr.data };
     this.records = sr.data; this.lastRecord = { newHigh: sr.isNew, newTime: tr.isNew };
-    this.summary = `Clear +500 · Speed +${tb} · Stealth +${st} · Few switches +${sw}${tr.isNew ? ' · Best time!' : ''}`;
+    this.summary = `Rank ${this.lastRank} · Clear +500 · Speed +${tb} · Stealth +${st} · Few switches +${sw}${tr.isNew ? ' · Best time!' : ''}`;
     this.burst(this.L.exit[0], this.L.exit[1], '#9dffb0', 30); this.auto = 4; this.autoPaused = false; this.audio.play(last ? 'win' : 'clear'); this.show(last ? 'win' : 'levelDone');
   }
   next() { if (this.scene !== 'levelDone') return; this.li++; this.loadLevel(); }

@@ -36,8 +36,15 @@ const view = {
       announce('Paused');
     }
     if (scene === 'over') { $('reason').textContent = g.reason; announce(`Caught. ${g.reason}`); }
-    if (scene === 'levelDone') { $('sum').textContent = g.summary; syncAuto(g); announce(`Level complete. ${g.summary}`); }
-    if (scene === 'win') { $('wsum').textContent = `${g.summary} · Final score ${g.score}${g.lastRecord?.newHigh ? ' · NEW HIGH SCORE!' : ''}`; announce(`You escaped! Final score ${g.score}`); }
+    if (scene === 'levelDone') {
+      const rb = $('lvlRank'); rb.textContent = g.lastRank; rb.dataset.rank = g.lastRank;
+      $('sum').textContent = g.summary; syncAuto(g); announce(`Level complete. ${g.summary}`);
+    }
+    if (scene === 'win') {
+      const wb = $('winRank'); wb.textContent = g.runRank; wb.dataset.rank = g.runRank;
+      $('winStats').innerHTML = `<div><span>TIME</span><b>${Math.round(g.runStats.time)}s</b></div><div><span>SWITCHES</span><b>${g.runStats.uses}</b></div><div><span>GHOST</span><b>${g.runStats.stealth} / ${g.runStats.cleared}</b></div><div><span>SCORE</span><b>${g.score}</b></div>`;
+      $('wsum').textContent = `${g.summary} · Final score ${g.score}${g.lastRecord?.newHigh ? ' · NEW HIGH SCORE!' : ''}`; announce(`You escaped! Rank ${g.runRank}. Final score ${g.score}`);
+    }
     const f = document.querySelector(`#${scene} button`); if (f) f.focus(); else if (scene === 'playing') cv.focus();
   },
   hud(g) {

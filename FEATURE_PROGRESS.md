@@ -30,7 +30,7 @@
 | 18 | Keyboard shortcuts (`Enter`, `P`, `M`) & ARIA live region | Done | `src/input.js`, `src/main.js`, `src/game.js`, `index.html`, `styles/main.css` | Pass |
 | 19 | Input buffering & closest-switch prioritization | Done | `src/game.js`, `src/lights.js` | Pass |
 | 20 | Lamp relight flare state & smooth corner slide polish | Done | `src/lights.js`, `src/player.js`, `src/renderer.js` | Pass |
-| 21 | Stealth rank (`S`/`A`/`B`/`C`) & cumulative run summary | Pending | `src/game.js`, `src/main.js` | Pending |
+| 21 | Stealth rank (`S`/`A`/`B`/`C`) & cumulative run summary | Done | `src/game.js`, `src/main.js`, `index.html`, `styles/main.css` | Pass |
 | 22 | Touch control feedback & responsive narrow-screen layout | Pending | `styles/main.css`, `src/input.js` | Pending |
 | 23 | Persisted Reduced Effects & High Contrast accessibility mode | Pending | `src/game.js`, `src/main.js`, `src/renderer.js`, `styles/main.css`, `index.html` | Pending |
 | 24 | Expanded automated invariant & feature test suite | Pending | `test/run.mjs` | Pending |

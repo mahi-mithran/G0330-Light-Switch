@@ -23,6 +23,11 @@ h1{font-size:clamp(26px,7vw,52px);margin:0;letter-spacing:.14em;text-transform:u
 .stats-grid>div{display:flex;flex-direction:column;gap:2px;padding:7px 8px;border:1px solid rgba(255,255,255,.18);border-radius:8px;background:rgba(16,26,44,.65)}
 .stats-grid span{font-size:10px;letter-spacing:.08em;opacity:.65}.stats-grid b{font-size:13px;color:var(--acc)}
 .row-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.rank-badge{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:28px;font-weight:800;border:2px solid var(--acc);color:var(--acc);background:rgba(16,26,44,.85);box-shadow:0 0 18px rgba(127,208,255,.3)}
+.rank-badge[data-rank="S"]{border-color:#ffd34a;color:#ffd34a;box-shadow:0 0 22px rgba(255,211,74,.45)}
+.rank-badge[data-rank="A"]{border-color:#7fd0ff;color:#7fd0ff;box-shadow:0 0 18px rgba(127,208,255,.35)}
+.rank-badge[data-rank="B"]{border-color:#9dffb0;color:#9dffb0;box-shadow:0 0 16px rgba(157,255,176,.28)}
+.rank-badge[data-rank="C"]{border-color:#ffb870;color:#ffb870;box-shadow:0 0 14px rgba(255,184,112,.22)}
 #touch{display:none;justify-content:space-between;align-items:center;padding:10px;width:100%}#stick{width:120px;height:120px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;touch-action:none}
 #knob{width:48px;height:48px;border-radius:50%;background:var(--acc);opacity:.7}.tb{display:flex;gap:10px}.tb button{width:84px;height:84px;border-radius:50%;font-weight:700;touch-action:none}
 @media(pointer:coarse){#touch{display:flex}}body:not([data-scene=playing]) #touch{opacity:.3}
