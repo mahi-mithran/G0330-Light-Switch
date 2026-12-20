@@ -4,6 +4,10 @@ body[data-level="5"]{--bg:#141414;--acc:#ffe27a}body[data-level="6"]{--bg:#0b102
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;transition:background .8s}
 #hud{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:10px;width:100%;max-width:1020px;font-size:13px;letter-spacing:.05em}
 #hud b{color:var(--acc)}progress{width:110px;accent-color:#ff6a5a}.btns{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.lvl-name{opacity:.7;font-size:12px;margin-left:4px}.badges{display:flex;gap:5px;align-items:center}
+.badge{font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:999px;border:1px solid rgba(255,255,255,.2)}
+.badge.dark{background:#121b2b;color:#9bbdde;border-color:rgba(155,189,222,.4)}.badge.lit{background:#3a2c0a;color:#ffe07a;border-color:rgba(255,224,122,.7)}
+.badge.sneak{background:#122536;color:#9bd;border-color:rgba(155,187,221,.6)}.badge.key{background:#3b300a;color:#ffd34a;border-color:rgba(255,211,74,.75)}
 main{position:relative;width:100%;max-width:1000px}canvas{width:100%;height:auto;display:block;border:1px solid var(--acc);border-radius:10px;background:#000;transition:box-shadow .18s,border-color .18s}
 body[data-alert="1"] canvas{border-color:#ff6a5a;box-shadow:0 0 24px rgba(255,90,70,.45)}
 button{font:inherit;color:var(--fg);background:#101a2ccc;border:1px solid var(--acc);border-radius:8px;padding:7px 14px;cursor:pointer}

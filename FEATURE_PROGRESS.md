@@ -20,7 +20,7 @@
 | 08 | Persistent high scores & best level times (`localStorage`) | Done | `src/storage.js`, `src/game.js`, `src/main.js`, `index.html` | Pass |
 | 09 | Level select menu for all 6 levels | Done | `index.html`, `src/main.js`, `src/game.js`, `styles/main.css` | Pass |
 | 10 | Pause overlay with level stats & controls legend | Done | `index.html`, `src/main.js`, `styles/main.css` | Pass |
-| 11 | Live HUD badges (exposure, level name, switches, sneak, key) | Pending | `index.html`, `src/main.js`, `styles/main.css` | Pending |
+| 11 | Live HUD badges (exposure, level name, switches, sneak, key) | Done | `index.html`, `src/main.js`, `styles/main.css` | Pass |
 | 12 | Live auto-advance countdown & cancelable transition | Pending | `src/game.js`, `src/main.js`, `index.html` | Pending |
 | 13 | Subtle guard patrol route tracks & waypoint pips | Pending | `src/renderer.js` | Pending |
 | 14 | Guard state icons (`?`/`!`) & investigation target marker | Pending | `src/renderer.js`, `src/guards.js` | Pending |

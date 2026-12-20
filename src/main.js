@@ -1,5 +1,6 @@
 import { Game } from './game.js';
 import { levels } from './levels.js';
+import { isLit } from './lights.js';
 import { createInput } from './input.js';
 import { createRenderer } from './renderer.js';
 const $ = (id) => document.getElementById(id), cv = $('cv'), body = document.body;
@@ -31,8 +32,14 @@ const view = {
     const f = document.querySelector(`#${scene} button`); if (f) f.focus(); else if (scene === 'playing') cv.focus();
   },
   hud(g) {
-    $('lvl').textContent = `${g.li + 1} / ${levels.length}`; $('score').textContent = g.score; $('meter').value = g.meter * 100;
-    $('obj').textContent = g.hasKey ? 'Reach the exit' : 'Find the key'; $('time').textContent = Math.floor(g.time);
+    $('lvl').textContent = `${g.li + 1} / ${levels.length}`; $('lvlName').textContent = g.L ? g.L.name : '';
+    $('score').textContent = g.score; $('meter').value = g.meter * 100;
+    $('obj').textContent = g.hasKey ? 'Reach the exit' : 'Find the key';
+    $('swUses').textContent = g.uses; $('time').textContent = `${Math.floor(g.time)}s`;
+    const lit = g.L && g.p ? isLit(g.lights.lamps, g.p.x, g.p.y) : false;
+    const lb = $('litBadge'); lb.textContent = lit ? 'LIT' : 'DARK'; lb.className = `badge ${lit ? 'lit' : 'dark'}`;
+    $('sneakBadge').hidden = !(g.p && g.p.sneak);
+    $('keyBadge').hidden = !(g.L && g.L.key && g.hasKey);
     body.dataset.alert = g.meter > 0.01 ? '1' : '0';
   },
 };
