@@ -1,8 +1,9 @@
-import { Game } from '../src/game.js';
+import { Game, computeRank } from '../src/game.js';
 import { levels } from '../src/levels.js';
 import { PR, updatePlayer, newPlayer } from '../src/player.js';
-import { newLights, isLit, flip, updateLamps } from '../src/lights.js';
+import { newLights, isLit, flip, updateLamps, nearSwitch, lampWarning } from '../src/lights.js';
 import { rate } from '../src/guards.js';
+import { loadBest, recordLevel, recordRun, loadPrefs, savePrefs } from '../src/storage.js';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const mk = () => { let s = 7; const rng = () => (s = (s * 16807) % 2147483647) / 2147483647; const v = { show() {}, hud() {} };
   return new Game(v, { read: () => idle }, rng); };
@@ -50,6 +51,84 @@ function walk(g, wps) { // follow waypoints with the real movement/collision cod
   const snap = () => JSON.stringify([g.guards, g.lights, g.time, g.cams, g.p]); g.pause(); const s0 = snap(); for (let i = 0; i < 200; i++) g.step(0.03, { dx: 1, dy: 0, sneak: false, act: true });
   ok(g.scene === 'paused' && snap() === s0, 'pause freezes guards, lamp timers, cameras, player'); g.pause(); ok(g.scene === 'playing', 'resume');
   const g3 = mk(); g3.start(); g3.li = 2; g3.loadLevel(); const gd = g3.guards[0]; g3.p.x = 780; g3.p.y = 480; flip(g3.lights, g3.lights.switches[0]);
-  const l0 = g3.lights.lamps[0]; g3.guards.forEach((x) => { x.x = l0.x + 50; x.y = l0.y; }); import('../src/guards.js').then(({ notifyLampsOut }) => { notifyLampsOut(g3.guards, [l0]); ok(gd.state === 'invest', 'guard investigates lamp going out (L3)'); done(); });
+  const l0 = g3.lights.lamps[0]; g3.guards.forEach((x) => { x.x = l0.x + 50; x.y = l0.y; }); import('../src/guards.js').then(({ notifyLampsOut }) => { notifyLampsOut(g3.guards, [l0]); ok(gd.state === 'invest', 'guard investigates lamp going out (L3)'); extraTests(); });
+}
+function extraTests() {
+  // Level invariants
+  ok(levels.length === 6, 'all 6 levels preserved');
+  ok(levels.every((L) => L.w > 0 && L.h > 0 && L.par > 0 && L.lamps.length > 0 && L.switches.length > 0 && L.guards.length > 0 && L.switches.every((sw) => sw[2].every((id) => id >= 0 && id < L.lamps.length))), 'level data invariants valid');
+
+  // Closest-switch prioritization
+  const sws = [{ x: 100, y: 100 }, { x: 120, y: 100 }];
+  ok(nearSwitch(sws, { x: 118, y: 100 }) === sws[1], 'nearSwitch picks closest switch');
+
+  // Switch input buffer
+  const gb = mk(); gb.ghost = true; gb.start(); const sw = gb.lights.switches[0];
+  gb.p.x = sw.x - 45; gb.p.y = sw.y;
+  gb.step(1 / 60, { dx: 1, dy: 0, sneak: false, act: true });
+  for (let i = 0; i < 6; i++) gb.step(1 / 60, { dx: 1, dy: 0, sneak: false, act: false });
+  ok(!gb.lights.lamps[0].on && gb.uses === 1, 'buffered switch flip triggers on entering reach');
+
+  // Lamp warning & relight flare
+  const lt = newLights(levels[0]); flip(lt, lt.switches[0]);
+  updateLamps(lt, lt.switches[0].dur - 0.5);
+  ok(lampWarning(lt.lamps[0]) > 0.5, 'lampWarning ramps before relight');
+  updateLamps(lt, 0.6);
+  ok(lt.lamps[0].on && lt.lamps[0].flare > 0.5, 'lamp flare activates on relight');
+  updateLamps(lt, 1);
+  ok(lt.lamps[0].flare === 0, 'lamp flare decays cleanly');
+
+  // Footstep ripples vs sneak & reduced
+  const gr = mk(); gr.ghost = true; gr.reduced = false; gr.start();
+  for (let i = 0; i < 30; i++) gr.step(1 / 60, { dx: 1, dy: 0, sneak: false, act: false });
+  ok(gr.fx.rings.length > 0, 'walking emits footstep noise ripples');
+  gr.fx.rings = [];
+  for (let i = 0; i < 30; i++) gr.step(1 / 60, { dx: 1, dy: 0, sneak: true, act: false });
+  ok(gr.fx.rings.length === 0, 'sneaking stays silent (no footstep ripples)');
+
+  // Detection alertPos, o.seen, and camera shake on catch
+  const gd = mk(); gd.reduced = false; gd.start(); const G = gd.guards[0];
+  gd.p.x = 300; gd.p.y = 300; G.x = 400; G.y = 300; G.ang = Math.PI; G.speed = 0.01; G.path = [[100, 300], [100, 300]];
+  gd.step(1 / 60, idle);
+  ok(gd.alertPos && G.seen && gd.meter > 0, 'detection sets alertPos and observer seen flag');
+  for (let i = 0; i < 200 && gd.scene === 'playing'; i++) gd.step(1 / 60, idle);
+  ok(gd.scene === 'over' && gd.fx.shake > 0, 'getting caught triggers camera shake');
+
+  // Stealth ranks
+  ok(computeRank({ detected: false, time: 50, par: 100, uses: 2 }) === 'S', 'rank S for fast ghost run');
+  ok(computeRank({ detected: false, time: 150, par: 100, uses: 2 }) === 'A', 'rank A for slow ghost run');
+  ok(computeRank({ detected: true, time: 120, par: 100, uses: 8 }) === 'B', 'rank B for moderate spotted run');
+  ok(computeRank({ detected: true, time: 200, par: 100, uses: 8 }) === 'C', 'rank C for slow spotted run');
+
+  // Auto-advance cancel, startLevel, and confirm()
+  const ga = mk(); ga.startLevel(2); ok(ga.li === 2 && ga.scene === 'playing', 'startLevel selects requested level');
+  ga.startLevel(99); ok(ga.li === 2, 'startLevel ignores out-of-range index');
+  ga.levelComplete(); ok(ga.scene === 'levelDone', 'levelDone reached');
+  ga.toggleAuto(); const a0 = ga.auto; ga.step(0.05, idle);
+  ok(ga.autoPaused && ga.auto === a0 && ga.scene === 'levelDone', 'toggleAuto pauses levelDone countdown');
+  ga.confirm(); ok(ga.li === 3 && ga.scene === 'playing', 'confirm advances from levelDone');
+  ga.pause(); ok(ga.scene === 'paused', 'paused before confirm');
+  ga.confirm(); ok(ga.scene === 'playing', 'confirm resumes from paused');
+
+  // Reduced effects & High contrast toggles
+  const gpref = mk(); const r0 = gpref.reduced, c0 = gpref.contrast;
+  gpref.toggleReduced(); gpref.toggleContrast();
+  ok(gpref.reduced === !r0 && gpref.contrast === !c0, 'accessibility toggles flip state');
+  gpref.toggleReduced(); gpref.toggleContrast();
+  if (typeof localStorage !== 'undefined') {
+    const prevBest = localStorage.getItem('ls_best_v1');
+    const prevPref = localStorage.getItem('ls_prefs_v1');
+    localStorage.removeItem('ls_best_v1');
+    const t1 = recordLevel(0, 42.34); ok(t1.isNew && loadBest().times[0] === 42.3, 'storage records best level time');
+    const t2 = recordLevel(0, 50); ok(!t2.isNew && loadBest().times[0] === 42.3, 'storage keeps faster time');
+    const h1 = recordRun(2500); ok(h1.isNew && loadBest().highScore === 2500, 'storage records high score');
+    savePrefs({ reduced: true, contrast: true }); const lp = loadPrefs();
+    ok(lp.reduced === true && lp.contrast === true, 'storage persists accessibility prefs');
+    if (prevBest === null) localStorage.removeItem('ls_best_v1'); else localStorage.setItem('ls_best_v1', prevBest);
+    if (prevPref === null) localStorage.removeItem('ls_prefs_v1'); else localStorage.setItem('ls_prefs_v1', prevPref);
+  } else {
+    ok(true, 'storage tests skipped without localStorage');
+  }
+  done();
 }
 function done() { console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0); }
