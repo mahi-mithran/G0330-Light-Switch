@@ -17,6 +17,11 @@ const renderLevels = (g) => {
     grid.appendChild(b);
   });
 };
+const syncAuto = (g) => {
+  const am = $('autoMsg'), ha = $('holdAuto');
+  if (am) am.textContent = g.autoPaused ? 'Auto-advance paused' : `Advancing in ${Math.max(1, Math.ceil(g.auto))}s…`;
+  if (ha) ha.textContent = g.autoPaused ? 'Resume timer' : 'Stay here';
+};
 const view = {
   show(scene, g) {
     body.dataset.scene = scene; if (g.L) body.dataset.level = g.li + 1;
@@ -27,7 +32,7 @@ const view = {
       $('pauseStats').innerHTML = `<div><span>TIME</span><b>${Math.floor(g.time)}s / ${g.L.par}s</b></div><div><span>SWITCHES</span><b>${g.uses}</b></div><div><span>KEY</span><b>${g.hasKey ? 'Collected' : 'Needed'}</b></div><div><span>STEALTH</span><b>${g.detected ? 'Spotted' : 'Undetected'}</b></div>`;
     }
     if (scene === 'over') $('reason').textContent = g.reason;
-    if (scene === 'levelDone') $('sum').textContent = g.summary;
+    if (scene === 'levelDone') { $('sum').textContent = g.summary; syncAuto(g); }
     if (scene === 'win') $('wsum').textContent = `${g.summary} · Final score ${g.score}${g.lastRecord?.newHigh ? ' · NEW HIGH SCORE!' : ''}`;
     const f = document.querySelector(`#${scene} button`); if (f) f.focus(); else if (scene === 'playing') cv.focus();
   },
@@ -41,13 +46,15 @@ const view = {
     $('sneakBadge').hidden = !(g.p && g.p.sneak);
     $('keyBadge').hidden = !(g.L && g.L.key && g.hasKey);
     body.dataset.alert = g.meter > 0.01 ? '1' : '0';
+    if (g.scene === 'levelDone') syncAuto(g);
   },
 };
 const game = new Game(view, createInput(document, { pause: () => game.pause(), reset: () => game.resetLevel() }));
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('start', () => game.start()); on('again', () => game.restart()); on('again2', () => game.restart()); on('cont', () => game.next());
 on('resume', () => game.pause()); on('pbtn', () => game.pause()); on('rbtn', () => game.restart()); on('lbtn', () => game.resetLevel()); on('pReset', () => game.resetLevel()); on('retry', () => game.resetLevel());
-['m1', 'm2', 'm3'].forEach((i) => on(i, () => game.menu()));
+on('holdAuto', () => game.toggleAuto());
+['m1', 'm2', 'm3', 'm4'].forEach((i) => on(i, () => game.menu()));
 const syncMute = () => { $('mute').setAttribute('aria-pressed', game.audio.muted); $('mute').textContent = `Sound: ${game.audio.muted ? 'off' : 'on'}`; };
 on('mute', () => { game.toggleMute(); syncMute(); }); syncMute();
 on('fx', () => { game.toggleReduced(); $('fx').setAttribute('aria-pressed', game.reduced); $('fx').textContent = `Reduced effects: ${game.reduced ? 'on' : 'off'}`; });

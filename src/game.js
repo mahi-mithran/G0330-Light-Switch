@@ -18,10 +18,11 @@ export class Game {
   menu() { this.L = null; this.fx = { p: [], txt: [], rings: [], flash: 0 }; this.show('menu'); }
   toggleReduced() { this.reduced = !this.reduced; }
   toggleMute() { return this.audio.toggleMute(); }
+  toggleAuto() { if (this.scene !== 'levelDone') return false; this.autoPaused = !this.autoPaused; this.view.hud(this); return this.autoPaused; }
   loadLevel() {
     const L = this.L = levels[this.li]; this.base = this.score;
     this.p = newPlayer(L); this.lights = newLights(L); this.guards = newGuards(L); this.cams = newCams(L);
-    this.meter = 0; this.detected = false; this.uses = 0; this.time = 0; this.stepT = 0; this.hasKey = !L.key; this.by = ''; this.alertPos = null;
+    this.meter = 0; this.detected = false; this.uses = 0; this.time = 0; this.stepT = 0; this.autoPaused = false; this.hasKey = !L.key; this.by = ''; this.alertPos = null;
     this.fx = { p: [], txt: [], rings: [], flash: 0 }; this.refreshWalls(); this.show('playing'); this.view.hud(this);
   }
   refreshWalls() { const L = this.L; this.walls = L.door && !this.hasKey ? [...L.walls, L.door] : L.walls; }
@@ -35,7 +36,7 @@ export class Game {
     fx.p = fx.p.filter((p) => { p.x += p.vx * dt; p.y += p.vy * dt; return (p.l -= dt) > 0; });
     fx.rings = fx.rings.filter((r) => (r.l -= dt) > 0);
     fx.txt = fx.txt.filter((t) => { t.y -= 20 * dt; return (t.l -= dt) > 0; }); fx.flash = Math.max(0, fx.flash - dt * 2);
-    if (this.scene === 'levelDone') { this.auto -= dt; if (this.auto <= 0) this.next(); return; }
+    if (this.scene === 'levelDone') { if (!this.autoPaused) { this.auto = Math.max(0, this.auto - dt); if (this.auto <= 0) { this.next(); return; } } this.view.hud(this); return; }
     if (this.scene === 'win' && this.rng() < 0.4) this.burst(100 + this.rng() * 600, 80 + this.rng() * 300, ['#ffd34a', '#7fd0ff', '#9dffb0', '#ff9a7a'][(this.rng() * 4) | 0], 14, 160);
     if (this.scene !== 'playing') return;
     const L = this.L, p = this.p; this.time += dt;
@@ -67,7 +68,7 @@ export class Game {
     const sr = last ? recordRun(this.score) : { isNew: false, data: tr.data };
     this.records = sr.data; this.lastRecord = { newHigh: sr.isNew, newTime: tr.isNew };
     this.summary = `Clear +500 · Speed +${tb} · Stealth +${st} · Few switches +${sw}${tr.isNew ? ' · Best time!' : ''}`;
-    this.burst(this.L.exit[0], this.L.exit[1], '#9dffb0', 30); this.auto = 4; this.audio.play(last ? 'win' : 'clear'); this.show(last ? 'win' : 'levelDone');
+    this.burst(this.L.exit[0], this.L.exit[1], '#9dffb0', 30); this.auto = 4; this.autoPaused = false; this.audio.play(last ? 'win' : 'clear'); this.show(last ? 'win' : 'levelDone');
   }
   next() { if (this.scene !== 'levelDone') return; this.li++; this.loadLevel(); }
   /** Single rAF loop for the page lifetime. */
