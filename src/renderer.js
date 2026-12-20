@@ -3,8 +3,16 @@ import { ring, nearSwitch, switchReady, lampWarning, REACH } from './lights.js';
 import { PR } from './player.js';
 export function createRenderer(cv) {
   const g = cv.getContext('2d'), m = document.createElement('canvas'), mg = m.getContext('2d');
-  const cone = (o, walls, col) => { g.fillStyle = col; g.beginPath(); g.moveTo(o.x, o.y);
-    for (let i = 0; i <= 20; i++) { const a = o.ang - o.fov / 2 + (o.fov * i) / 20, l = rayLen(walls, o.x, o.y, a, o.range); g.lineTo(o.x + Math.cos(a) * l, o.y + Math.sin(a) * l); } g.fill(); };
+  const cone = (o, walls, rgb, alpha = 0.24) => {
+    const gr = g.createRadialGradient(o.x, o.y, 8, o.x, o.y, o.range);
+    gr.addColorStop(0, `rgba(${rgb},${alpha})`);
+    gr.addColorStop(0.7, `rgba(${rgb},${alpha * 0.62})`);
+    gr.addColorStop(1, `rgba(${rgb},${alpha * 0.08})`);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(o.x, o.y);
+    for (let i = 0; i <= 24; i++) { const a = o.ang - o.fov / 2 + (o.fov * i) / 24, l = rayLen(walls, o.x, o.y, a, o.range); g.lineTo(o.x + Math.cos(a) * l, o.y + Math.sin(a) * l); }
+    g.closePath(); g.fill();
+    g.strokeStyle = `rgba(${rgb},${alpha * 0.9})`; g.lineWidth = 1; g.stroke();
+  };
   return (s) => {
     if (!s.L) { g.clearRect(0, 0, cv.width, cv.height); return; }
     const L = s.L, T = L.theme, W = L.w, H = L.h, t = s.clock;
@@ -65,6 +73,12 @@ export function createRenderer(cv) {
     for (const l of s.lights.lamps) { if (!l.on) continue; const fl = !s.reduced && Math.sin(t * 40 + l.x) > 0.95 ? 0.85 : 1;
       const q = mg.createRadialGradient(l.x, l.y, 10, l.x, l.y, l.r); q.addColorStop(0, `rgba(0,0,0,${fl})`); q.addColorStop(0.75, `rgba(0,0,0,${0.8 * fl})`); q.addColorStop(1, 'rgba(0,0,0,0)'); mg.fillStyle = q; mg.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2); }
     g.drawImage(m, 0, 0);
+    for (const l of s.lights.lamps) {
+      if (!l.on) continue;
+      const b = g.createRadialGradient(l.x, l.y, 4, l.x, l.y, l.r * 0.7);
+      b.addColorStop(0, 'rgba(255,232,160,.22)'); b.addColorStop(0.45, 'rgba(255,214,120,.08)'); b.addColorStop(1, 'rgba(255,200,90,0)');
+      g.fillStyle = b; g.beginPath(); g.arc(l.x, l.y, l.r * 0.7, 0, 7); g.fill();
+    }
     g.strokeStyle = 'rgba(200,220,255,.3)'; for (const [x, y, w, h] of s.walls) g.strokeRect(x, y, w, h);
     for (const l of s.lights.lamps) {
       const warn = lampWarning(l);
@@ -127,7 +141,7 @@ export function createRenderer(cv) {
         g.beginPath(); g.moveTo(tx - 4, ty); g.lineTo(tx + 4, ty); g.moveTo(tx, ty - 4); g.lineTo(tx, ty + 4); g.stroke();
         g.restore();
       }
-      cone(o, s.walls, alert ? 'rgba(255,90,70,.22)' : 'rgba(255,230,120,.17)');
+      cone(o, s.walls, alert ? '255,90,70' : o.state === 'invest' ? '255,165,70' : '255,230,120', alert ? 0.3 : 0.22);
       g.save(); g.translate(o.x, o.y); g.rotate(o.ang);
       g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.arc(1, 2, 10.5, 0, 7); g.fill();
       g.fillStyle = o.state === 'invest' ? '#ff9a3a' : '#e04848'; g.strokeStyle = '#1b0d0d'; g.lineWidth = 1.5;
@@ -138,7 +152,7 @@ export function createRenderer(cv) {
       else if (o.state === 'invest') drawIcon(o.x, o.y - 21, '?', '#ffb84a');
     }
     for (const o of s.cams) {
-      cone(o, s.walls, 'rgba(120,200,255,.16)');
+      cone(o, s.walls, o.seen && alert ? '255,90,70' : '120,200,255', o.seen && alert ? 0.28 : 0.2);
       g.save(); g.translate(o.x, o.y); g.rotate(o.ang);
       g.fillStyle = '#1a2738'; g.strokeStyle = '#7fd0ff'; g.lineWidth = 1.5; g.fillRect(-7, -7, 14, 14); g.strokeRect(-7, -7, 14, 14);
       g.fillStyle = '#7fd0ff'; g.fillRect(3, -3, 7, 6);

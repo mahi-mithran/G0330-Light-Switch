@@ -25,7 +25,7 @@
 | 13 | Subtle guard patrol route tracks & waypoint pips | Done | `src/renderer.js` | Pass |
 | 14 | Guard state icons (`?`/`!`) & investigation target marker | Done | `src/renderer.js`, `src/guards.js`, `src/game.js` | Pass |
 | 15 | 2.5D wall bevels, shadows & locked door hazard trim | Done | `src/renderer.js` | Pass |
-| 16 | Gradient vision cones & warm incandescent lamp bloom | Pending | `src/renderer.js` | Pending |
+| 16 | Gradient vision cones & warm incandescent lamp bloom | Done | `src/renderer.js` | Pass |
 | 17 | Subtle damped camera shake on catch & unlock | Pending | `src/game.js`, `src/renderer.js` | Pending |
 | 18 | Keyboard shortcuts (`Enter`, `P`, `M`) & ARIA live region | Pending | `src/input.js`, `src/main.js`, `src/game.js`, `index.html` | Pending |
 | 19 | Input buffering & closest-switch prioritization | Pending | `src/game.js`, `src/lights.js` | Pending |
