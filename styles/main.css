@@ -12,6 +12,9 @@ button:hover{background:var(--acc);color:#000}:focus-visible{outline:3px solid #
 body[data-scene=menu] #menu,body[data-scene=paused] #paused,body[data-scene=levelDone] #levelDone,body[data-scene=over] #over,body[data-scene=win] #win{display:flex}
 h1{font-size:clamp(26px,7vw,52px);margin:0;letter-spacing:.14em;text-transform:uppercase;color:var(--acc);text-shadow:0 0 22px var(--acc)}h2{margin:0;color:var(--acc)}
 .sub{opacity:.7;margin:0}.card{max-width:520px;font-size:13px;line-height:1.6;border:1px solid #fff3;border-radius:8px;padding:10px}
+.lvl-grid{display:grid;grid-template-columns:repeat(3,minmax(110px,155px));gap:6px;width:100%;max-width:500px;justify-content:center}
+.lvl-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:6px 9px;font-size:12px;border-color:rgba(255,255,255,.25);text-align:left}
+.lvl-btn .num{font-size:10px;opacity:.65;letter-spacing:.08em}.lvl-btn .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.lvl-btn .bt{font-size:10px;opacity:.7}
 #touch{display:none;justify-content:space-between;align-items:center;padding:10px;width:100%}#stick{width:120px;height:120px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;touch-action:none}
 #knob{width:48px;height:48px;border-radius:50%;background:var(--acc);opacity:.7}.tb{display:flex;gap:10px}.tb button{width:84px;height:84px;border-radius:50%;font-weight:700;touch-action:none}
 @media(pointer:coarse){#touch{display:flex}}body:not([data-scene=playing]) #touch{opacity:.3}

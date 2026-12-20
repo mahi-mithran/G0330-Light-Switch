@@ -11,7 +11,8 @@ export class Game {
     this.fx = { p: [], txt: [], rings: [], flash: 0 }; this.L = null; this.show('menu');
   }
   show(s) { this.scene = s; this.view.show(s, this); }
-  start() { this.score = 0; this.li = 0; this.loadLevel(); }
+  start() { this.startLevel(0); }
+  startLevel(i) { if (i < 0 || i >= levels.length) return; this.score = 0; this.li = i; this.loadLevel(); }
   restart() { this.start(); }
   resetLevel() { if (!this.L) return; this.score = this.base; this.loadLevel(); }
   menu() { this.L = null; this.fx = { p: [], txt: [], rings: [], flash: 0 }; this.show('menu'); }

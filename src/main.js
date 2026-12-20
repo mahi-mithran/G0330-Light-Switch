@@ -3,11 +3,24 @@ import { levels } from './levels.js';
 import { createInput } from './input.js';
 import { createRenderer } from './renderer.js';
 const $ = (id) => document.getElementById(id), cv = $('cv'), body = document.body;
+const renderLevels = (g) => {
+  const grid = $('lvlGrid'); if (!grid) return;
+  grid.innerHTML = '';
+  levels.forEach((L, i) => {
+    const b = document.createElement('button');
+    const bt = g.records?.times?.[i];
+    b.className = 'lvl-btn'; b.type = 'button';
+    b.setAttribute('aria-label', `Play level ${i + 1}: ${L.name}`);
+    b.innerHTML = `<span class="num">${i + 1}</span><span class="nm">${L.name}</span><span class="bt">${typeof bt === 'number' ? `Best ${bt.toFixed(1)}s` : `Par ${L.par}s`}</span>`;
+    b.addEventListener('click', () => g.startLevel(i));
+    grid.appendChild(b);
+  });
+};
 const view = {
   show(scene, g) {
     body.dataset.scene = scene; if (g.L) body.dataset.level = g.li + 1;
     if (scene !== 'playing') body.dataset.alert = '0';
-    if (scene === 'menu') { const bl = $('bestLine'); if (bl) bl.textContent = g.records?.highScore > 0 ? `Best run: ${g.records.highScore} pts` : ''; }
+    if (scene === 'menu') { const bl = $('bestLine'); if (bl) bl.textContent = g.records?.highScore > 0 ? `Best run: ${g.records.highScore} pts` : ''; renderLevels(g); }
     if (scene === 'over') $('reason').textContent = g.reason;
     if (scene === 'levelDone') $('sum').textContent = g.summary;
     if (scene === 'win') $('wsum').textContent = `${g.summary} · Final score ${g.score}${g.lastRecord?.newHigh ? ' · NEW HIGH SCORE!' : ''}`;
