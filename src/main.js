@@ -21,6 +21,10 @@ const view = {
     body.dataset.scene = scene; if (g.L) body.dataset.level = g.li + 1;
     if (scene !== 'playing') body.dataset.alert = '0';
     if (scene === 'menu') { const bl = $('bestLine'); if (bl) bl.textContent = g.records?.highScore > 0 ? `Best run: ${g.records.highScore} pts` : ''; renderLevels(g); }
+    if (scene === 'paused' && g.L) {
+      $('pauseLvl').textContent = `Level ${g.li + 1} / ${levels.length} — ${g.L.name}`;
+      $('pauseStats').innerHTML = `<div><span>TIME</span><b>${Math.floor(g.time)}s / ${g.L.par}s</b></div><div><span>SWITCHES</span><b>${g.uses}</b></div><div><span>KEY</span><b>${g.hasKey ? 'Collected' : 'Needed'}</b></div><div><span>STEALTH</span><b>${g.detected ? 'Spotted' : 'Undetected'}</b></div>`;
+    }
     if (scene === 'over') $('reason').textContent = g.reason;
     if (scene === 'levelDone') $('sum').textContent = g.summary;
     if (scene === 'win') $('wsum').textContent = `${g.summary} · Final score ${g.score}${g.lastRecord?.newHigh ? ' · NEW HIGH SCORE!' : ''}`;
@@ -35,7 +39,7 @@ const view = {
 const game = new Game(view, createInput(document, { pause: () => game.pause(), reset: () => game.resetLevel() }));
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('start', () => game.start()); on('again', () => game.restart()); on('again2', () => game.restart()); on('cont', () => game.next());
-on('resume', () => game.pause()); on('pbtn', () => game.pause()); on('rbtn', () => game.restart()); on('lbtn', () => game.resetLevel()); on('retry', () => game.resetLevel());
+on('resume', () => game.pause()); on('pbtn', () => game.pause()); on('rbtn', () => game.restart()); on('lbtn', () => game.resetLevel()); on('pReset', () => game.resetLevel()); on('retry', () => game.resetLevel());
 ['m1', 'm2', 'm3'].forEach((i) => on(i, () => game.menu()));
 const syncMute = () => { $('mute').setAttribute('aria-pressed', game.audio.muted); $('mute').textContent = `Sound: ${game.audio.muted ? 'off' : 'on'}`; };
 on('mute', () => { game.toggleMute(); syncMute(); }); syncMute();
