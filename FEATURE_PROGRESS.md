@@ -34,7 +34,8 @@
 | 22 | Touch control feedback & responsive narrow-screen layout | Done | `styles/main.css`, `src/input.js` | Pass |
 | 23 | Persisted Reduced Effects & High Contrast accessibility mode | Done | `src/storage.js`, `src/game.js`, `src/main.js`, `src/renderer.js`, `styles/main.css`, `index.html` | Pass |
 | 24 | Expanded automated invariant & feature test suite | Done | `test/run.mjs` | Pass |
-| 25 | README documentation & inline SVG favicon polish | Pending | `README.md`, `index.html` | Pending |
+| 25 | README documentation & inline SVG favicon polish | Done | `README.md`, `index.html` | Pass |
 
 ## Completed Notes
 - Baseline verified on `ec7076a` before Feature 1.
+- All 25 features completed, verified against 74 unit/invariant checks + 15 smoke/render checks, and pushed to `origin/main` as separate commits.
