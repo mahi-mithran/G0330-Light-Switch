@@ -1,6 +1,6 @@
 export const REACH = 42;
 export const newLights = (L) => ({
-  lamps: L.lamps.map(([x, y, r]) => ({ x, y, r, on: true, t: 0 })),
+  lamps: L.lamps.map(([x, y, r]) => ({ x, y, r, on: true, t: 0, flare: 0 })),
   switches: L.switches.map(([x, y, ids, dur]) => ({ x, y, ids, dur })),
 });
 export const isLit = (lamps, x, y) => lamps.some((l) => l.on && Math.hypot(l.x - x, l.y - y) < l.r);
@@ -13,12 +13,15 @@ export const nearSwitch = (sws, p) => {
 export function flip(lights, sw) {
   const ls = sw.ids.map((i) => lights.lamps[i]);
   if (ls.some((l) => !l.on)) return null;
-  ls.forEach((l) => { l.on = false; l.t = sw.dur; }); return ls;
+  ls.forEach((l) => { l.on = false; l.t = sw.dur; l.flare = 0; }); return ls;
 }
 /** Counts timers down; returns lamps that just came back on. */
 export function updateLamps(lights, dt) {
   const back = [];
-  for (const l of lights.lamps) if (!l.on) { l.t -= dt; if (l.t <= 0) { l.on = true; l.t = 0; back.push(l); } }
+  for (const l of lights.lamps) {
+    if (l.on) { if (l.flare > 0) l.flare = Math.max(0, l.flare - dt * 1.8); }
+    else { l.t -= dt; if (l.t <= 0) { l.on = true; l.t = 0; l.flare = 1; back.push(l); } }
+  }
   return back;
 }
 export const lampWarning = (l, win = 1.2) => (!l.on && l.t > 0 && l.t < win ? Math.min(1, 1 - l.t / win) : 0);

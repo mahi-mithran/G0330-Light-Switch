@@ -9,13 +9,16 @@ export function updatePlayer(p, a, dt, walls, W, H) {
   for (const ax of [0, 1]) {
     if (ax === 0) p.x += nx * sp * dt; else p.y += ny * sp * dt;
     p.x = Math.max(PR, Math.min(W - PR, p.x)); p.y = Math.max(PR, Math.min(H - PR, p.y));
-    for (const [x, y, w, h] of walls) {
-      const cx = Math.max(x, Math.min(p.x, x + w)), cy = Math.max(y, Math.min(p.y, y + h));
-      let ox = p.x - cx, oy = p.y - cy, d = Math.hypot(ox, oy);
-      if (d < PR) {
-        if (d === 0) { ox = ax === 0 ? -nx : 0; oy = ax === 1 ? -ny : 0; d = 1; }
-        p.x = cx + (ox / d) * PR; p.y = cy + (oy / d) * PR;
+    for (let pass = 0; pass < 2; pass++) {
+      for (const [x, y, w, h] of walls) {
+        const cx = Math.max(x, Math.min(p.x, x + w)), cy = Math.max(y, Math.min(p.y, y + h));
+        let ox = p.x - cx, oy = p.y - cy, d = Math.hypot(ox, oy);
+        if (d < PR) {
+          if (d === 0) { ox = ax === 0 ? -nx : 0; oy = ax === 1 ? -ny : 0; d = 1; }
+          p.x = cx + (ox / d) * PR; p.y = cy + (oy / d) * PR;
+        }
       }
+      p.x = Math.max(PR, Math.min(W - PR, p.x)); p.y = Math.max(PR, Math.min(H - PR, p.y));
     }
   }
   return true;

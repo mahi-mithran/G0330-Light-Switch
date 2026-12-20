@@ -81,9 +81,14 @@ export function createRenderer(cv) {
     g.drawImage(m, 0, 0);
     for (const l of s.lights.lamps) {
       if (!l.on) continue;
-      const b = g.createRadialGradient(l.x, l.y, 4, l.x, l.y, l.r * 0.7);
-      b.addColorStop(0, 'rgba(255,232,160,.22)'); b.addColorStop(0.45, 'rgba(255,214,120,.08)'); b.addColorStop(1, 'rgba(255,200,90,0)');
-      g.fillStyle = b; g.beginPath(); g.arc(l.x, l.y, l.r * 0.7, 0, 7); g.fill();
+      const fl = s.reduced ? 0 : (l.flare || 0);
+      const b = g.createRadialGradient(l.x, l.y, 4, l.x, l.y, l.r * (0.7 + fl * 0.25));
+      b.addColorStop(0, `rgba(255,232,160,${0.22 + fl * 0.35})`); b.addColorStop(0.45, `rgba(255,214,120,${0.08 + fl * 0.14})`); b.addColorStop(1, 'rgba(255,200,90,0)');
+      g.fillStyle = b; g.beginPath(); g.arc(l.x, l.y, l.r * (0.7 + fl * 0.25), 0, 7); g.fill();
+      if (fl > 0.02) {
+        g.save(); g.strokeStyle = '#fff3b0'; g.lineWidth = 2; g.globalAlpha = fl * 0.7;
+        g.beginPath(); g.arc(l.x, l.y, 10 + (1 - fl) * Math.min(90, l.r * 0.5), 0, 7); g.stroke(); g.restore();
+      }
     }
     g.strokeStyle = 'rgba(200,220,255,.3)'; for (const [x, y, w, h] of s.walls) g.strokeRect(x, y, w, h);
     for (const l of s.lights.lamps) {
