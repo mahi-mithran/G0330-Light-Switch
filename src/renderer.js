@@ -1,5 +1,5 @@
 import { rayLen } from './guards.js';
-import { ring } from './lights.js';
+import { ring, nearSwitch, switchReady, REACH } from './lights.js';
 import { PR } from './player.js';
 export function createRenderer(cv) {
   const g = cv.getContext('2d'), m = document.createElement('canvas'), mg = m.getContext('2d');
@@ -21,8 +21,33 @@ export function createRenderer(cv) {
     g.drawImage(m, 0, 0);
     g.strokeStyle = 'rgba(200,220,255,.3)'; for (const [x, y, w, h] of s.walls) g.strokeRect(x, y, w, h);
     for (const l of s.lights.lamps) { g.fillStyle = l.on ? '#fff3b0' : '#333'; g.beginPath(); g.arc(l.x, l.y, 5, 0, 7); g.fill(); }
-    for (const w of s.lights.switches) { const f = ring(s.lights, w); g.fillStyle = '#1b2230'; g.strokeStyle = T.accent; g.lineWidth = 2; g.beginPath(); g.arc(w.x, w.y, 11, 0, 7); g.fill(); g.stroke();
-      if (f > 0) { g.strokeStyle = '#ffd34a'; g.lineWidth = 4; g.beginPath(); g.arc(w.x, w.y, 16, -1.57, -1.57 + 6.283 * f); g.stroke(); } }
+    const near = nearSwitch(s.lights.switches, s.p);
+    for (const w of s.lights.switches) {
+      const f = ring(s.lights, w), ready = switchReady(s.lights, w), dist = Math.hypot(w.x - s.p.x, w.y - s.p.y);
+      if (dist < REACH * 2.4) {
+        g.save(); g.setLineDash([4, 5]); g.lineWidth = 1.5;
+        g.strokeStyle = ready ? T.accent : '#ffd34a'; g.globalAlpha = dist < REACH ? 0.65 : 0.25;
+        for (const id of w.ids) { const lm = s.lights.lamps[id]; g.beginPath(); g.moveTo(w.x, w.y); g.lineTo(lm.x, lm.y); g.stroke(); }
+        g.restore();
+      }
+      if (w === near && !s.reduced) {
+        const pulse = 15 + Math.sin(t * 7) * 2.5;
+        g.strokeStyle = ready ? T.accent : 'rgba(255,211,74,.55)'; g.lineWidth = 2; g.globalAlpha = 0.6;
+        g.beginPath(); g.arc(w.x, w.y, pulse, 0, 7); g.stroke(); g.globalAlpha = 1;
+      }
+      g.fillStyle = ready ? '#1b2230' : '#2a2210'; g.strokeStyle = ready ? T.accent : '#887236'; g.lineWidth = 2;
+      g.beginPath(); g.arc(w.x, w.y, 11, 0, 7); g.fill(); g.stroke();
+      g.fillStyle = ready ? T.accent : '#ffd34a'; g.fillRect(w.x - 2, w.y - 5, 4, 10);
+      if (f > 0) { g.strokeStyle = '#ffd34a'; g.lineWidth = 4; g.beginPath(); g.arc(w.x, w.y, 16, -1.57, -1.57 + 6.283 * f); g.stroke(); }
+      if (w === near) {
+        const label = ready ? '[E]' : 'OFF', py = w.y - 24;
+        g.font = 'bold 11px system-ui,sans-serif'; g.textAlign = 'center';
+        const tw = g.measureText(label).width + 8;
+        g.fillStyle = 'rgba(5,10,20,.85)'; g.fillRect(w.x - tw / 2, py - 10, tw, 14);
+        g.strokeStyle = ready ? T.accent : '#ffd34a'; g.lineWidth = 1; g.strokeRect(w.x - tw / 2, py - 10, tw, 14);
+        g.fillStyle = ready ? '#e6f0ff' : '#ffd34a'; g.fillText(label, w.x, py + 1);
+      }
+    }
     const alert = s.meter > 0.01;
     for (const o of s.guards) {
       cone(o, s.walls, alert ? 'rgba(255,90,70,.22)' : 'rgba(255,230,120,.17)');
