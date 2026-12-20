@@ -32,6 +32,13 @@ export class Game {
   ripple(x, y, maxR = 45, c = '#9cf', dur = 0.5) { if (this.reduced) return; this.fx.rings.push({ x, y, maxR, c, l: dur, maxL: dur }); }
   burst(x, y, c, n = 14, sp = 120) { if (this.reduced) n = Math.ceil(n / 3); for (let i = 0; i < n; i++) { const a = this.rng() * 6.283, v = sp * (0.3 + this.rng()); this.fx.p.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0.5 + this.rng() * 0.5, c }); } }
   pause() { if (this.scene === 'playing') this.show('paused'); else if (this.scene === 'paused') this.show('playing'); }
+  confirm() {
+    if (this.scene === 'menu') this.start();
+    else if (this.scene === 'paused') this.pause();
+    else if (this.scene === 'levelDone') this.next();
+    else if (this.scene === 'over') this.resetLevel();
+    else if (this.scene === 'win') this.restart();
+  }
   step(dt, a) {
     dt = Math.min(dt, 0.05); this.clock += dt; const fx = this.fx;
     fx.p = fx.p.filter((p) => { p.x += p.vx * dt; p.y += p.vy * dt; return (p.l -= dt) > 0; });
@@ -58,7 +65,7 @@ export class Game {
     if (r > 0) { if (this.meter === 0 && !this.reduced) fx.flash = 0.15; this.meter = Math.min(1, this.meter + r * 1.2 * dt); this.detected = true; this.by = by; this.alertPos = ap; }
     else { this.meter = Math.max(0, this.meter - 0.5 * dt); if (this.meter <= 0) this.alertPos = null; }
     if (this.meter >= 1) return this.over(`Spotted by ${this.by} while standing in the light`);
-    if (!this.hasKey && Math.hypot(L.key[0] - p.x, L.key[1] - p.y) < 18) { this.hasKey = true; this.score += 100; this.refreshWalls(); this.audio.play(L.door ? 'door' : 'key'); this.shake(L.door ? 4.5 : 2.5); this.burst(L.key[0], L.key[1], '#ffd34a', 20); this.text(L.door ? 'KEY! DOOR UNLOCKED' : 'KEY!', L.key[0], L.key[1] - 20, '#ffd34a'); }
+    if (!this.hasKey && Math.hypot(L.key[0] - p.x, L.key[1] - p.y) < 18) { this.hasKey = true; this.score += 100; this.refreshWalls(); this.audio.play(L.door ? 'door' : 'key'); this.shake(L.door ? 4.5 : 2.5); this.burst(L.key[0], L.key[1], '#ffd34a', 20); this.text(L.door ? 'KEY! DOOR UNLOCKED' : 'KEY!', L.key[0], L.key[1] - 20, '#ffd34a'); this.view.announce?.(L.door ? 'Key collected, door unlocked.' : 'Key collected.'); }
     if (Math.hypot(L.exit[0] - p.x, L.exit[1] - p.y) < 22) { if (this.hasKey) return this.levelComplete(); if (this.clock % 1 < dt) this.text('Need the key', L.exit[0], L.exit[1] - 24, '#f99'); }
     this.view.hud(this);
   }

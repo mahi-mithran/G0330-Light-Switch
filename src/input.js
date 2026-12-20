@@ -4,7 +4,11 @@ export function createInput(root, on) {
   addEventListener('keydown', (e) => {
     if ((e.code === 'Space' || e.code.startsWith('Arrow')) && !(e.target instanceof HTMLButtonElement)) e.preventDefault();
     if (e.repeat) return; k.add(e.code);
-    if (e.code === 'Escape') on.pause(); if (e.code === 'KeyR') on.reset(); if (e.code === 'KeyE' || e.code === 'Space') s.act = true;
+    if (e.code === 'Escape' || e.code === 'KeyP') on.pause?.();
+    if (e.code === 'KeyR') on.reset?.();
+    if (e.code === 'KeyM') on.mute?.();
+    if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); on.confirm?.(); }
+    if (e.code === 'KeyE' || e.code === 'Space') s.act = true;
   });
   addEventListener('keyup', (e) => k.delete(e.code)); addEventListener('blur', () => { k.clear(); s.sx = s.sy = 0; s.sneak = false; });
   const stick = root.querySelector('#stick'), knob = root.querySelector('#knob');

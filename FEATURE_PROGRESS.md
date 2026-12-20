@@ -27,7 +27,7 @@
 | 15 | 2.5D wall bevels, shadows & locked door hazard trim | Done | `src/renderer.js` | Pass |
 | 16 | Gradient vision cones & warm incandescent lamp bloom | Done | `src/renderer.js` | Pass |
 | 17 | Subtle damped camera shake on catch & unlock | Done | `src/game.js`, `src/renderer.js` | Pass |
-| 18 | Keyboard shortcuts (`Enter`, `P`, `M`) & ARIA live region | Pending | `src/input.js`, `src/main.js`, `src/game.js`, `index.html` | Pending |
+| 18 | Keyboard shortcuts (`Enter`, `P`, `M`) & ARIA live region | Done | `src/input.js`, `src/main.js`, `src/game.js`, `index.html`, `styles/main.css` | Pass |
 | 19 | Input buffering & closest-switch prioritization | Pending | `src/game.js`, `src/lights.js` | Pending |
 | 20 | Lamp relight flare state & smooth corner slide polish | Pending | `src/lights.js`, `src/player.js`, `src/renderer.js` | Pending |
 | 21 | Stealth rank (`S`/`A`/`B`/`C`) & cumulative run summary | Pending | `src/game.js`, `src/main.js` | Pending |
