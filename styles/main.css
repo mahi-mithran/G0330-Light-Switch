@@ -30,6 +30,14 @@ h1{font-size:clamp(26px,7vw,52px);margin:0;letter-spacing:.14em;text-transform:u
 .rank-badge[data-rank="C"]{border-color:#ffb870;color:#ffb870;box-shadow:0 0 14px rgba(255,184,112,.22)}
 #touch{display:none;justify-content:space-between;align-items:center;padding:10px;width:100%}#stick{width:120px;height:120px;border-radius:50%;border:2px solid var(--acc);display:grid;place-items:center;touch-action:none}
 #knob{width:48px;height:48px;border-radius:50%;background:var(--acc);opacity:.7}.tb{display:flex;gap:10px}.tb button{width:84px;height:84px;border-radius:50%;font-weight:700;touch-action:none}
+#stick.active{box-shadow:0 0 18px rgba(127,208,255,.45);border-width:3px}.tb button.active{background:var(--acc);color:#000;transform:scale(.94)}
+@media(max-width:640px){
+  #hud{gap:4px 10px;padding:7px;font-size:11px}#hud .btns{margin-left:0;width:100%;justify-content:flex-start}
+  #hud button{padding:5px 9px;font-size:11px}progress{width:78px}
+  .panel{padding:10px;gap:8px;overflow-y:auto;justify-content:safe center}
+  .lvl-grid{grid-template-columns:repeat(2,minmax(120px,1fr))}.stats-grid{grid-template-columns:repeat(2,minmax(100px,1fr))}
+  #stick{width:102px;height:102px}#knob{width:40px;height:40px}.tb button{width:72px;height:72px;font-size:12px}
+}
 @media(pointer:coarse){#touch{display:flex}}body:not([data-scene=playing]) #touch{opacity:.3}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media(prefers-reduced-motion:reduce){body{transition:none}}

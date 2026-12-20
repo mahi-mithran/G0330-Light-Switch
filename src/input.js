@@ -10,17 +10,18 @@ export function createInput(root, on) {
     if (e.code === 'Enter' && !(e.target instanceof HTMLButtonElement)) { e.preventDefault(); on.confirm?.(); }
     if (e.code === 'KeyE' || e.code === 'Space') s.act = true;
   });
-  addEventListener('keyup', (e) => k.delete(e.code)); addEventListener('blur', () => { k.clear(); s.sx = s.sy = 0; s.sneak = false; });
-  const stick = root.querySelector('#stick'), knob = root.querySelector('#knob');
+  addEventListener('keyup', (e) => k.delete(e.code));
+  const stick = root.querySelector('#stick'), knob = root.querySelector('#knob'), ab = root.querySelector('#actBtn'), sb = root.querySelector('#sneakBtn');
+  addEventListener('blur', () => { k.clear(); s.sx = s.sy = 0; s.sneak = false; stick.classList.remove('active'); sb.classList.remove('active'); ab.classList.remove('active'); });
   const mv = (e) => { const r = stick.getBoundingClientRect(), R = r.width / 2; let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } s.sx = x; s.sy = y; knob.style.transform = `translate(${x * R * 0.6}px,${y * R * 0.6}px)`; };
-  const end = () => { s.sx = s.sy = 0; knob.style.transform = ''; };
-  stick.addEventListener('pointerdown', (e) => { stick.setPointerCapture(e.pointerId); mv(e); });
+  const end = () => { s.sx = s.sy = 0; knob.style.transform = ''; stick.classList.remove('active'); };
+  stick.addEventListener('pointerdown', (e) => { stick.setPointerCapture(e.pointerId); stick.classList.add('active'); mv(e); });
   stick.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') mv(e); });
   ['pointerup', 'pointercancel'].forEach((t) => stick.addEventListener(t, end));
-  root.querySelector('#actBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); s.act = true; });
-  const sb = root.querySelector('#sneakBtn');
-  sb.addEventListener('pointerdown', (e) => { e.preventDefault(); s.sneak = true; });
-  ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => sb.addEventListener(t, () => { s.sneak = false; }));
+  ab.addEventListener('pointerdown', (e) => { e.preventDefault(); s.act = true; ab.classList.add('active'); navigator.vibrate?.(12); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => ab.addEventListener(t, () => ab.classList.remove('active')));
+  sb.addEventListener('pointerdown', (e) => { e.preventDefault(); s.sneak = true; sb.classList.add('active'); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => sb.addEventListener(t, () => { s.sneak = false; sb.classList.remove('active'); }));
   return {
     read() {
       const h = (...c) => c.some((x) => k.has(x));
