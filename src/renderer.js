@@ -1,5 +1,5 @@
 import { rayLen } from './guards.js';
-import { ring, nearSwitch, switchReady, REACH } from './lights.js';
+import { ring, nearSwitch, switchReady, lampWarning, REACH } from './lights.js';
 import { PR } from './player.js';
 export function createRenderer(cv) {
   const g = cv.getContext('2d'), m = document.createElement('canvas'), mg = m.getContext('2d');
@@ -20,7 +20,18 @@ export function createRenderer(cv) {
       const q = mg.createRadialGradient(l.x, l.y, 10, l.x, l.y, l.r); q.addColorStop(0, `rgba(0,0,0,${fl})`); q.addColorStop(0.75, `rgba(0,0,0,${0.8 * fl})`); q.addColorStop(1, 'rgba(0,0,0,0)'); mg.fillStyle = q; mg.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2); }
     g.drawImage(m, 0, 0);
     g.strokeStyle = 'rgba(200,220,255,.3)'; for (const [x, y, w, h] of s.walls) g.strokeRect(x, y, w, h);
-    for (const l of s.lights.lamps) { g.fillStyle = l.on ? '#fff3b0' : '#333'; g.beginPath(); g.arc(l.x, l.y, 5, 0, 7); g.fill(); }
+    for (const l of s.lights.lamps) {
+      const warn = lampWarning(l);
+      if (warn > 0) {
+        const pulse = s.reduced ? 0.5 : 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * (10 + warn * 12)));
+        g.save(); g.strokeStyle = warn > 0.6 ? '#ff7d5a' : '#ffd34a'; g.lineWidth = 2; g.globalAlpha = pulse;
+        g.beginPath(); g.arc(l.x, l.y, 9 + warn * 10, 0, 7); g.stroke();
+        g.setLineDash([6, 6]); g.globalAlpha = pulse * 0.25; g.beginPath(); g.arc(l.x, l.y, l.r, 0, 7); g.stroke();
+        g.restore();
+      }
+      g.fillStyle = l.on ? '#fff3b0' : warn > 0 ? (s.reduced || Math.sin(t * 18) > 0 ? '#a87d2e' : '#333') : '#333';
+      g.beginPath(); g.arc(l.x, l.y, 5, 0, 7); g.fill();
+    }
     const near = nearSwitch(s.lights.switches, s.p);
     for (const w of s.lights.switches) {
       const f = ring(s.lights, w), ready = switchReady(s.lights, w), dist = Math.hypot(w.x - s.p.x, w.y - s.p.y);
@@ -38,7 +49,12 @@ export function createRenderer(cv) {
       g.fillStyle = ready ? '#1b2230' : '#2a2210'; g.strokeStyle = ready ? T.accent : '#887236'; g.lineWidth = 2;
       g.beginPath(); g.arc(w.x, w.y, 11, 0, 7); g.fill(); g.stroke();
       g.fillStyle = ready ? T.accent : '#ffd34a'; g.fillRect(w.x - 2, w.y - 5, 4, 10);
-      if (f > 0) { g.strokeStyle = '#ffd34a'; g.lineWidth = 4; g.beginPath(); g.arc(w.x, w.y, 16, -1.57, -1.57 + 6.283 * f); g.stroke(); }
+      if (f > 0) {
+        const maxWarn = Math.max(0, ...w.ids.map((id) => lampWarning(s.lights.lamps[id])));
+        const blink = maxWarn > 0 && !s.reduced && Math.sin(t * 18) < 0;
+        g.strokeStyle = maxWarn > 0.5 && !blink ? '#ff7d5a' : '#ffd34a';
+        g.lineWidth = 4; g.beginPath(); g.arc(w.x, w.y, 16, -1.57, -1.57 + 6.283 * f); g.stroke();
+      }
       if (w === near) {
         const label = ready ? '[E]' : 'OFF', py = w.y - 24;
         g.font = 'bold 11px system-ui,sans-serif'; g.textAlign = 'center';

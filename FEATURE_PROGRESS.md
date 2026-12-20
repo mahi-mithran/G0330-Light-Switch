@@ -12,7 +12,7 @@
 |---|---|---|---|---|
 | 01 | Directional facing indicators & entity silhouettes | Done | `src/renderer.js` | Pass |
 | 02 | Switch proximity highlight, `[E]` prompt & lamp wire links | Done | `src/renderer.js`, `src/lights.js` | Pass |
-| 03 | Lamp pre-relight flicker warning ring | Pending | `src/renderer.js`, `src/lights.js` | Pending |
+| 03 | Lamp pre-relight flicker warning ring | Done | `src/renderer.js`, `src/lights.js` | Pass |
 | 04 | Animated key halo & locked/unlocked exit landmarks | Pending | `src/renderer.js` | Pending |
 | 05 | Procedural Web Audio SFX & persisted mute toggle | Pending | `src/audio.js`, `src/game.js`, `src/main.js`, `index.html` | Pending |
 | 06 | Sneak outline & audible footstep noise ripples | Pending | `src/renderer.js`, `src/game.js`, `src/guards.js` | Pending |

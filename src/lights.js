@@ -17,5 +17,6 @@ export function updateLamps(lights, dt) {
   for (const l of lights.lamps) if (!l.on) { l.t -= dt; if (l.t <= 0) { l.on = true; l.t = 0; back.push(l); } }
   return back;
 }
+export const lampWarning = (l, win = 1.2) => (!l.on && l.t > 0 && l.t < win ? Math.min(1, 1 - l.t / win) : 0);
 export const switchReady = (lights, sw) => sw.ids.every((i) => lights.lamps[i].on);
 export const ring = (lights, sw) => Math.max(...sw.ids.map((i) => { const l = lights.lamps[i]; return l.on ? 0 : l.t / sw.dur; }));
