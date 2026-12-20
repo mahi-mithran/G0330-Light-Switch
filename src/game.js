@@ -3,10 +3,11 @@ import { newPlayer, updatePlayer } from './player.js';
 import { newLights, isLit, nearSwitch, flip, updateLamps } from './lights.js';
 import { newGuards, newCams, updateGuards, updateCams, notifyLampsOut, rate } from './guards.js';
 import { createAudio } from './audio.js';
+import { loadBest, recordLevel, recordRun } from './storage.js';
 export class Game {
   /** view: {show(scene, game), hud(game)}; input: {read()}; rng for particles. */
   constructor(view, input, rng = Math.random) {
-    Object.assign(this, { view, input, rng, audio: createAudio(), scene: 'menu', raf: 0, last: 0, li: 0, score: 0, base: 0, clock: 0, reason: '', auto: 0, summary: '', ghost: false, reduced: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches });
+    Object.assign(this, { view, input, rng, audio: createAudio(), records: loadBest(), lastRecord: { newHigh: false, newTime: false }, scene: 'menu', raf: 0, last: 0, li: 0, score: 0, base: 0, clock: 0, reason: '', auto: 0, summary: '', ghost: false, reduced: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches });
     this.fx = { p: [], txt: [], rings: [], flash: 0 }; this.L = null; this.show('menu');
   }
   show(s) { this.scene = s; this.view.show(s, this); }
@@ -60,8 +61,12 @@ export class Game {
   }
   levelComplete() {
     const tb = Math.max(0, Math.round((this.L.par - this.time) * 5)), st = this.detected ? 0 : 300, sw = Math.max(0, 8 - this.uses) * 40;
-    this.score += 500 + tb + st + sw; this.summary = `Clear +500 · Speed +${tb} · Stealth +${st} · Few switches +${sw}`;
-    this.burst(this.L.exit[0], this.L.exit[1], '#9dffb0', 30); this.auto = 4; const last = this.li === levels.length - 1; this.audio.play(last ? 'win' : 'clear'); this.show(last ? 'win' : 'levelDone');
+    this.score += 500 + tb + st + sw;
+    const tr = recordLevel(this.li, this.time), last = this.li === levels.length - 1;
+    const sr = last ? recordRun(this.score) : { isNew: false, data: tr.data };
+    this.records = sr.data; this.lastRecord = { newHigh: sr.isNew, newTime: tr.isNew };
+    this.summary = `Clear +500 · Speed +${tb} · Stealth +${st} · Few switches +${sw}${tr.isNew ? ' · Best time!' : ''}`;
+    this.burst(this.L.exit[0], this.L.exit[1], '#9dffb0', 30); this.auto = 4; this.audio.play(last ? 'win' : 'clear'); this.show(last ? 'win' : 'levelDone');
   }
   next() { if (this.scene !== 'levelDone') return; this.li++; this.loadLevel(); }
   /** Single rAF loop for the page lifetime. */

@@ -17,7 +17,7 @@
 | 05 | Procedural Web Audio SFX & persisted mute toggle | Done | `src/audio.js`, `src/game.js`, `src/main.js`, `index.html` | Pass |
 | 06 | Sneak outline & audible footstep noise ripples | Done | `src/renderer.js`, `src/game.js` | Pass |
 | 07 | Detection urgency vignette & directional alert arc | Done | `src/renderer.js`, `src/game.js`, `styles/main.css`, `src/main.js` | Pass |
-| 08 | Persistent high scores & best level times (`localStorage`) | Pending | `src/storage.js`, `src/game.js`, `src/main.js`, `index.html` | Pending |
+| 08 | Persistent high scores & best level times (`localStorage`) | Done | `src/storage.js`, `src/game.js`, `src/main.js`, `index.html` | Pass |
 | 09 | Level select menu for all 6 levels | Pending | `index.html`, `src/main.js`, `src/game.js`, `styles/main.css` | Pending |
 | 10 | Pause overlay with level stats & controls legend | Pending | `index.html`, `src/main.js`, `styles/main.css` | Pending |
 | 11 | Live HUD badges (exposure, level name, switches, sneak, key) | Pending | `index.html`, `src/main.js`, `styles/main.css` | Pending |

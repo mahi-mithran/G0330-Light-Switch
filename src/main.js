@@ -7,9 +7,10 @@ const view = {
   show(scene, g) {
     body.dataset.scene = scene; if (g.L) body.dataset.level = g.li + 1;
     if (scene !== 'playing') body.dataset.alert = '0';
+    if (scene === 'menu') { const bl = $('bestLine'); if (bl) bl.textContent = g.records?.highScore > 0 ? `Best run: ${g.records.highScore} pts` : ''; }
     if (scene === 'over') $('reason').textContent = g.reason;
     if (scene === 'levelDone') $('sum').textContent = g.summary;
-    if (scene === 'win') $('wsum').textContent = `${g.summary} · Final score ${g.score}`;
+    if (scene === 'win') $('wsum').textContent = `${g.summary} · Final score ${g.score}${g.lastRecord?.newHigh ? ' · NEW HIGH SCORE!' : ''}`;
     const f = document.querySelector(`#${scene} button`); if (f) f.focus(); else if (scene === 'playing') cv.focus();
   },
   hud(g) {
