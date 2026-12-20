@@ -11,6 +11,17 @@ export function createRenderer(cv) {
     if (cv.width !== W || cv.height !== H) { cv.width = m.width = W; cv.height = m.height = H; }
     g.fillStyle = T.floor; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,.04)';
     for (let x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y < H; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+    for (const o of s.guards) {
+      if (!o.path || o.path.length < 2) continue;
+      g.save(); g.setLineDash([5, 7]); g.strokeStyle = 'rgba(255,210,150,.18)'; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(o.path[0][0], o.path[0][1]);
+      for (let i = 1; i < o.path.length; i++) g.lineTo(o.path[i][0], o.path[i][1]);
+      if (o.path.length > 2) g.closePath();
+      g.stroke(); g.setLineDash([]);
+      g.fillStyle = 'rgba(255,210,150,.28)';
+      for (const [wx, wy] of o.path) { g.beginPath(); g.arc(wx, wy, 2.5, 0, 7); g.fill(); }
+      g.restore();
+    }
     const ex = L.exit[0], ey = L.exit[1], pulseEx = s.reduced ? 0.55 : 0.45 + 0.25 * Math.sin(t * 3);
     g.save();
     g.fillStyle = s.hasKey ? '#5dff9a' : '#ff6a6a'; g.globalAlpha = pulseEx * 0.6; g.fillRect(ex - 20, ey - 20, 40, 40);

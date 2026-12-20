@@ -22,7 +22,7 @@
 | 10 | Pause overlay with level stats & controls legend | Done | `index.html`, `src/main.js`, `styles/main.css` | Pass |
 | 11 | Live HUD badges (exposure, level name, switches, sneak, key) | Done | `index.html`, `src/main.js`, `styles/main.css` | Pass |
 | 12 | Live auto-advance countdown & cancelable transition | Done | `src/game.js`, `src/main.js`, `index.html` | Pass |
-| 13 | Subtle guard patrol route tracks & waypoint pips | Pending | `src/renderer.js` | Pending |
+| 13 | Subtle guard patrol route tracks & waypoint pips | Done | `src/renderer.js` | Pass |
 | 14 | Guard state icons (`?`/`!`) & investigation target marker | Pending | `src/renderer.js`, `src/guards.js` | Pending |
 | 15 | 2.5D wall bevels, shadows & locked door hazard trim | Pending | `src/renderer.js` | Pending |
 | 16 | Gradient vision cones & warm incandescent lamp bloom | Pending | `src/renderer.js` | Pending |
