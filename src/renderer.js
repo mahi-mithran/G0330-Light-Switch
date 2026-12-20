@@ -17,6 +17,12 @@ export function createRenderer(cv) {
     if (!s.L) { g.clearRect(0, 0, cv.width, cv.height); return; }
     const L = s.L, T = L.theme, W = L.w, H = L.h, t = s.clock;
     if (cv.width !== W || cv.height !== H) { cv.width = m.width = W; cv.height = m.height = H; }
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    g.save();
+    if (!s.reduced && (s.fx.shake || 0) > 0.1) {
+      const sh = s.fx.shake;
+      g.translate(Math.sin(t * 73) * sh, Math.cos(t * 61) * sh);
+    }
     g.fillStyle = T.floor; g.fillRect(0, 0, W, H); g.strokeStyle = 'rgba(255,255,255,.04)';
     for (let x = 0; x < W; x += 40) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let y = 0; y < H; y += 40) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
     for (const o of s.guards) {
@@ -199,5 +205,6 @@ export function createRenderer(cv) {
       g.fillStyle = v; g.fillRect(0, 0, W, H);
     }
     if (s.fx.flash > 0) { g.fillStyle = `rgba(0,0,0,${s.fx.flash})`; g.fillRect(0, 0, W, H); }
+    g.restore();
   };
 }

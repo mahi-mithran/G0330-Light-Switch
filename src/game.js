@@ -8,14 +8,14 @@ export class Game {
   /** view: {show(scene, game), hud(game)}; input: {read()}; rng for particles. */
   constructor(view, input, rng = Math.random) {
     Object.assign(this, { view, input, rng, audio: createAudio(), records: loadBest(), lastRecord: { newHigh: false, newTime: false }, scene: 'menu', raf: 0, last: 0, li: 0, score: 0, base: 0, clock: 0, reason: '', auto: 0, summary: '', ghost: false, reduced: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches });
-    this.fx = { p: [], txt: [], rings: [], flash: 0 }; this.L = null; this.show('menu');
+    this.fx = { p: [], txt: [], rings: [], flash: 0, shake: 0 }; this.L = null; this.show('menu');
   }
   show(s) { this.scene = s; this.view.show(s, this); }
   start() { this.startLevel(0); }
   startLevel(i) { if (i < 0 || i >= levels.length) return; this.score = 0; this.li = i; this.loadLevel(); }
   restart() { this.start(); }
   resetLevel() { if (!this.L) return; this.score = this.base; this.loadLevel(); }
-  menu() { this.L = null; this.fx = { p: [], txt: [], rings: [], flash: 0 }; this.show('menu'); }
+  menu() { this.L = null; this.fx = { p: [], txt: [], rings: [], flash: 0, shake: 0 }; this.show('menu'); }
   toggleReduced() { this.reduced = !this.reduced; }
   toggleMute() { return this.audio.toggleMute(); }
   toggleAuto() { if (this.scene !== 'levelDone') return false; this.autoPaused = !this.autoPaused; this.view.hud(this); return this.autoPaused; }
@@ -23,10 +23,11 @@ export class Game {
     const L = this.L = levels[this.li]; this.base = this.score;
     this.p = newPlayer(L); this.lights = newLights(L); this.guards = newGuards(L); this.cams = newCams(L);
     this.meter = 0; this.detected = false; this.uses = 0; this.time = 0; this.stepT = 0; this.autoPaused = false; this.hasKey = !L.key; this.by = ''; this.alertPos = null;
-    this.fx = { p: [], txt: [], rings: [], flash: 0 }; this.refreshWalls(); this.show('playing'); this.view.hud(this);
+    this.fx = { p: [], txt: [], rings: [], flash: 0, shake: 0 }; this.refreshWalls(); this.show('playing'); this.view.hud(this);
   }
   refreshWalls() { const L = this.L; this.walls = L.door && !this.hasKey ? [...L.walls, L.door] : L.walls; }
-  over(reason) { this.reason = reason; this.audio.play('caught'); this.burst(this.p.x, this.p.y, '#ff6a5a', 30); this.show('over'); }
+  shake(amt = 4) { if (!this.reduced) this.fx.shake = Math.max(this.fx.shake || 0, amt); }
+  over(reason) { this.reason = reason; this.audio.play('caught'); this.shake(8); this.burst(this.p.x, this.p.y, '#ff6a5a', 30); this.show('over'); }
   text(t, x, y, c = '#fff') { this.fx.txt.push({ t, x, y, c, l: 1.5 }); }
   ripple(x, y, maxR = 45, c = '#9cf', dur = 0.5) { if (this.reduced) return; this.fx.rings.push({ x, y, maxR, c, l: dur, maxL: dur }); }
   burst(x, y, c, n = 14, sp = 120) { if (this.reduced) n = Math.ceil(n / 3); for (let i = 0; i < n; i++) { const a = this.rng() * 6.283, v = sp * (0.3 + this.rng()); this.fx.p.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0.5 + this.rng() * 0.5, c }); } }
@@ -35,7 +36,7 @@ export class Game {
     dt = Math.min(dt, 0.05); this.clock += dt; const fx = this.fx;
     fx.p = fx.p.filter((p) => { p.x += p.vx * dt; p.y += p.vy * dt; return (p.l -= dt) > 0; });
     fx.rings = fx.rings.filter((r) => (r.l -= dt) > 0);
-    fx.txt = fx.txt.filter((t) => { t.y -= 20 * dt; return (t.l -= dt) > 0; }); fx.flash = Math.max(0, fx.flash - dt * 2);
+    fx.txt = fx.txt.filter((t) => { t.y -= 20 * dt; return (t.l -= dt) > 0; }); fx.flash = Math.max(0, fx.flash - dt * 2); fx.shake = Math.max(0, (fx.shake || 0) - dt * 18);
     if (this.scene === 'levelDone') { if (!this.autoPaused) { this.auto = Math.max(0, this.auto - dt); if (this.auto <= 0) { this.next(); return; } } this.view.hud(this); return; }
     if (this.scene === 'win' && this.rng() < 0.4) this.burst(100 + this.rng() * 600, 80 + this.rng() * 300, ['#ffd34a', '#7fd0ff', '#9dffb0', '#ff9a7a'][(this.rng() * 4) | 0], 14, 160);
     if (this.scene !== 'playing') return;
@@ -57,7 +58,7 @@ export class Game {
     if (r > 0) { if (this.meter === 0 && !this.reduced) fx.flash = 0.15; this.meter = Math.min(1, this.meter + r * 1.2 * dt); this.detected = true; this.by = by; this.alertPos = ap; }
     else { this.meter = Math.max(0, this.meter - 0.5 * dt); if (this.meter <= 0) this.alertPos = null; }
     if (this.meter >= 1) return this.over(`Spotted by ${this.by} while standing in the light`);
-    if (!this.hasKey && Math.hypot(L.key[0] - p.x, L.key[1] - p.y) < 18) { this.hasKey = true; this.score += 100; this.refreshWalls(); this.audio.play(L.door ? 'door' : 'key'); this.burst(L.key[0], L.key[1], '#ffd34a', 20); this.text(L.door ? 'KEY! DOOR UNLOCKED' : 'KEY!', L.key[0], L.key[1] - 20, '#ffd34a'); }
+    if (!this.hasKey && Math.hypot(L.key[0] - p.x, L.key[1] - p.y) < 18) { this.hasKey = true; this.score += 100; this.refreshWalls(); this.audio.play(L.door ? 'door' : 'key'); this.shake(L.door ? 4.5 : 2.5); this.burst(L.key[0], L.key[1], '#ffd34a', 20); this.text(L.door ? 'KEY! DOOR UNLOCKED' : 'KEY!', L.key[0], L.key[1] - 20, '#ffd34a'); }
     if (Math.hypot(L.exit[0] - p.x, L.exit[1] - p.y) < 22) { if (this.hasKey) return this.levelComplete(); if (this.clock % 1 < dt) this.text('Need the key', L.exit[0], L.exit[1] - 24, '#f99'); }
     this.view.hud(this);
   }
