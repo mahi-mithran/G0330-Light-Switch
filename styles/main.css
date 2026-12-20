@@ -40,4 +40,9 @@ h1{font-size:clamp(26px,7vw,52px);margin:0;letter-spacing:.14em;text-transform:u
 }
 @media(pointer:coarse){#touch{display:flex}}body:not([data-scene=playing]) #touch{opacity:.3}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+body[data-contrast="1"]{--bg:#000;--fg:#fff;--acc:#ffe45c}
+body[data-contrast="1"] .panel{background:rgba(0,0,0,.95);border:2px solid #fff}
+body[data-contrast="1"] button{background:#000;border:2px solid #ffe45c;color:#fff}
+body[data-contrast="1"] button.big{background:#ffe45c;color:#000}
+body[data-contrast="1"] canvas{border:2px solid #ffe45c}
 @media(prefers-reduced-motion:reduce){body{transition:none}}

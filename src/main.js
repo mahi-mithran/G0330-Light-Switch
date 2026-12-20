@@ -73,6 +73,12 @@ on('holdAuto', () => game.toggleAuto());
 ['m1', 'm2', 'm3', 'm4'].forEach((i) => on(i, () => game.menu()));
 const syncMute = () => { $('mute').setAttribute('aria-pressed', game.audio.muted); $('mute').textContent = `Sound: ${game.audio.muted ? 'off' : 'on'}`; };
 on('mute', () => { game.toggleMute(); syncMute(); }); syncMute();
-on('fx', () => { game.toggleReduced(); $('fx').setAttribute('aria-pressed', game.reduced); $('fx').textContent = `Reduced effects: ${game.reduced ? 'on' : 'off'}`; });
-$('fx').setAttribute('aria-pressed', game.reduced); $('fx').textContent = `Reduced effects: ${game.reduced ? 'on' : 'off'}`;
+const syncA11y = () => {
+  $('fx').setAttribute('aria-pressed', game.reduced); $('fx').textContent = `Reduced effects: ${game.reduced ? 'on' : 'off'}`;
+  $('hc').setAttribute('aria-pressed', game.contrast); $('hc').textContent = `High contrast: ${game.contrast ? 'on' : 'off'}`;
+  body.dataset.contrast = game.contrast ? '1' : '0';
+};
+on('fx', () => { game.toggleReduced(); syncA11y(); announce(`Reduced effects ${game.reduced ? 'on' : 'off'}`); });
+on('hc', () => { game.toggleContrast(); syncA11y(); announce(`High contrast ${game.contrast ? 'on' : 'off'}`); });
+syncA11y();
 game.run(createRenderer(cv));

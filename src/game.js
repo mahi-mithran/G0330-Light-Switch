@@ -3,7 +3,7 @@ import { newPlayer, updatePlayer } from './player.js';
 import { newLights, isLit, nearSwitch, flip, updateLamps } from './lights.js';
 import { newGuards, newCams, updateGuards, updateCams, notifyLampsOut, rate } from './guards.js';
 import { createAudio } from './audio.js';
-import { loadBest, recordLevel, recordRun } from './storage.js';
+import { loadBest, recordLevel, recordRun, loadPrefs, savePrefs } from './storage.js';
 export function computeRank({ detected, time, par, uses }) {
   if (!detected && time <= par * 0.75 && uses <= 4) return 'S';
   if (!detected || (time <= par && uses <= 6)) return 'A';
@@ -13,7 +13,8 @@ export function computeRank({ detected, time, par, uses }) {
 export class Game {
   /** view: {show(scene, game), hud(game)}; input: {read()}; rng for particles. */
   constructor(view, input, rng = Math.random) {
-    Object.assign(this, { view, input, rng, audio: createAudio(), records: loadBest(), lastRecord: { newHigh: false, newTime: false }, lastRank: 'B', runRank: 'B', runStats: { time: 0, uses: 0, stealth: 0, cleared: 0 }, scene: 'menu', raf: 0, last: 0, li: 0, score: 0, base: 0, clock: 0, reason: '', auto: 0, summary: '', ghost: false, reduced: typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches });
+    const prefs = loadPrefs(), sysReduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    Object.assign(this, { view, input, rng, audio: createAudio(), records: loadBest(), lastRecord: { newHigh: false, newTime: false }, lastRank: 'B', runRank: 'B', runStats: { time: 0, uses: 0, stealth: 0, cleared: 0 }, scene: 'menu', raf: 0, last: 0, li: 0, score: 0, base: 0, clock: 0, reason: '', auto: 0, summary: '', ghost: false, reduced: prefs.reduced !== null ? prefs.reduced : sysReduced, contrast: prefs.contrast });
     this.fx = { p: [], txt: [], rings: [], flash: 0, shake: 0 }; this.L = null; this.show('menu');
   }
   show(s) { this.scene = s; this.view.show(s, this); }
@@ -22,7 +23,8 @@ export class Game {
   restart() { this.start(); }
   resetLevel() { if (!this.L) return; this.score = this.base; this.loadLevel(); }
   menu() { this.L = null; this.fx = { p: [], txt: [], rings: [], flash: 0, shake: 0 }; this.show('menu'); }
-  toggleReduced() { this.reduced = !this.reduced; }
+  toggleReduced() { this.reduced = !this.reduced; savePrefs({ reduced: this.reduced, contrast: this.contrast }); return this.reduced; }
+  toggleContrast() { this.contrast = !this.contrast; savePrefs({ reduced: this.reduced, contrast: this.contrast }); return this.contrast; }
   toggleMute() { return this.audio.toggleMute(); }
   toggleAuto() { if (this.scene !== 'levelDone') return false; this.autoPaused = !this.autoPaused; this.view.hud(this); return this.autoPaused; }
   loadLevel() {

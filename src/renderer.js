@@ -75,7 +75,7 @@ export function createRenderer(cv) {
       g.strokeStyle = '#ffd65a'; g.lineWidth = 1.5; g.strokeRect(dx + 0.5, dy + 0.5, dw - 1, dh - 1);
       g.fillStyle = '#ffd65a'; g.fillRect(dx + dw / 2 - 4, dy + dh / 2 - 6, 8, 12);
     }
-    mg.globalCompositeOperation = 'source-over'; mg.clearRect(0, 0, W, H); mg.fillStyle = 'rgba(2,3,8,.88)'; mg.fillRect(0, 0, W, H); mg.globalCompositeOperation = 'destination-out';
+    mg.globalCompositeOperation = 'source-over'; mg.clearRect(0, 0, W, H); mg.fillStyle = s.contrast ? 'rgba(2,3,8,.68)' : 'rgba(2,3,8,.88)'; mg.fillRect(0, 0, W, H); mg.globalCompositeOperation = 'destination-out';
     for (const l of s.lights.lamps) { if (!l.on) continue; const fl = !s.reduced && Math.sin(t * 40 + l.x) > 0.95 ? 0.85 : 1;
       const q = mg.createRadialGradient(l.x, l.y, 10, l.x, l.y, l.r); q.addColorStop(0, `rgba(0,0,0,${fl})`); q.addColorStop(0.75, `rgba(0,0,0,${0.8 * fl})`); q.addColorStop(1, 'rgba(0,0,0,0)'); mg.fillStyle = q; mg.fillRect(l.x - l.r, l.y - l.r, l.r * 2, l.r * 2); }
     g.drawImage(m, 0, 0);
@@ -90,7 +90,7 @@ export function createRenderer(cv) {
         g.beginPath(); g.arc(l.x, l.y, 10 + (1 - fl) * Math.min(90, l.r * 0.5), 0, 7); g.stroke(); g.restore();
       }
     }
-    g.strokeStyle = 'rgba(200,220,255,.3)'; for (const [x, y, w, h] of s.walls) g.strokeRect(x, y, w, h);
+    g.strokeStyle = s.contrast ? 'rgba(255,255,255,.85)' : 'rgba(200,220,255,.3)'; g.lineWidth = s.contrast ? 2 : 1; for (const [x, y, w, h] of s.walls) g.strokeRect(x, y, w, h); g.lineWidth = 1;
     for (const l of s.lights.lamps) {
       const warn = lampWarning(l);
       if (warn > 0) {
@@ -209,7 +209,7 @@ export function createRenderer(cv) {
       v.addColorStop(0, 'rgba(255,40,30,0)'); v.addColorStop(1, `rgba(255,40,30,${(0.18 + k * 0.38) * pulse})`);
       g.fillStyle = v; g.fillRect(0, 0, W, H);
     }
-    if (s.fx.flash > 0) { g.fillStyle = `rgba(0,0,0,${s.fx.flash})`; g.fillRect(0, 0, W, H); }
+    if (s.fx.flash > 0 && !s.contrast) { g.fillStyle = `rgba(0,0,0,${s.fx.flash})`; g.fillRect(0, 0, W, H); }
     g.restore();
   };
 }

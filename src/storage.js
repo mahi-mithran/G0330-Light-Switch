@@ -1,6 +1,19 @@
 // Safe localStorage persistence for high scores and best level times.
 const KEY = 'ls_best_v1';
+const PREF_KEY = 'ls_prefs_v1';
 const empty = () => ({ highScore: 0, times: {} });
+export function loadPrefs() {
+  try {
+    if (typeof localStorage === 'undefined') return { reduced: null, contrast: false };
+    const raw = localStorage.getItem(PREF_KEY);
+    if (!raw) return { reduced: null, contrast: false };
+    const data = JSON.parse(raw);
+    return { reduced: typeof data?.reduced === 'boolean' ? data.reduced : null, contrast: !!data?.contrast };
+  } catch { return { reduced: null, contrast: false }; }
+}
+export function savePrefs(prefs) {
+  try { if (typeof localStorage !== 'undefined') localStorage.setItem(PREF_KEY, JSON.stringify({ reduced: typeof prefs.reduced === 'boolean' ? prefs.reduced : null, contrast: !!prefs.contrast })); } catch {}
+}
 export function loadBest() {
   try {
     if (typeof localStorage === 'undefined') return empty();
