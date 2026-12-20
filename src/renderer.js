@@ -103,7 +103,16 @@ export function createRenderer(cv) {
       g.restore();
     }
     const p = s.p, pr = p.sneak ? PR - 2 : PR;
+    for (const r of s.fx.rings || []) {
+      const k = 1 - r.l / r.maxL;
+      g.save(); g.strokeStyle = r.c; g.lineWidth = 1.5; g.globalAlpha = Math.max(0, (1 - k) * 0.7);
+      g.beginPath(); g.arc(r.x, r.y, 6 + (r.maxR - 6) * k, 0, 7); g.stroke(); g.restore();
+    }
     g.save(); g.translate(p.x, p.y);
+    if (p.sneak) {
+      g.save(); g.setLineDash([3, 3]); g.strokeStyle = 'rgba(155,187,221,.7)'; g.lineWidth = 1.25;
+      g.beginPath(); g.arc(0, 0, pr + 3.5, 0, 7); g.stroke(); g.restore();
+    }
     if (s.hasKey && L.key) {
       g.strokeStyle = 'rgba(255,211,74,.75)'; g.lineWidth = 1.5;
       g.beginPath(); g.arc(0, 0, pr + 5, 0, 7); g.stroke();
